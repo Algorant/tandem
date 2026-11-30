@@ -448,3 +448,4 @@
 {"ts":"2026-11-30T03:10:39Z","event":"task.updated","id":"task-121","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":448,"data":{"fields":["effort","relatedFiles","validation"]}}
 {"ts":"2026-11-30T03:10:50Z","event":"accord.claimed","id":"task-121","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":449,"data":{}}
 {"ts":"2026-11-30T03:10:56Z","event":"rules.updated","id":"rules","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":450,"data":{"action":"delete","ruleId":"never-1"}}
+{"ts":"2026-11-30T03:20:11Z","event":"accord.delivered","id":"task-121","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":451,"data":{}}
