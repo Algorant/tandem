@@ -3,13 +3,15 @@ id: task-125
 uid: d95568d5-8cd1-4198-b96b-1ee7797027a0
 type: task
 title: "Verify the Tandem rollback"
-state: todo
+state: "in-progress"
 tags: ["ask"]
 accord:
-  status: "ready"
-  updatedAt: "2026-11-30T16:40:15Z"
+  status: "claimed"
+  claimedAt: "2026-11-30T16:41:08Z"
+  updatedAt: "2026-11-30T16:41:08Z"
 createdAt: "2026-11-30T16:40:15Z"
-updatedAt: "2026-11-30T16:40:15Z"
+updatedAt: "2026-11-30T16:41:08Z"
+assignee: "tandem-ceph"
 ---
 
 ## Description
