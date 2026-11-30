@@ -464,3 +464,4 @@
 {"ts":"2026-11-30T16:23:11Z","event":"task.completed","id":"task-123","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":464,"data":{}}
 {"ts":"2026-11-30T16:28:29Z","event":"accord.resumed","id":"task-124","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":465,"data":{}}
 {"ts":"2026-11-30T16:31:26Z","event":"task.updated","id":"task-124","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":466,"data":{"fields":["tags"]}}
+{"ts":"2026-11-30T16:31:36Z","event":"task.updated","id":"task-124","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":467,"data":{"fields":["body"]}}
