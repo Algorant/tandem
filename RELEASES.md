@@ -2,6 +2,21 @@
 
 Curated release notes for published Tandem versions. Add one meaningful `## X.Y.Z` section while preparing a release; `just release X.Y.Z` verifies that cargo-dist includes that section in the GitHub Release body. Detailed task, commit, and log history remains in Tandem.
 
+## 0.20.0
+
+Protocol remains 0.5.0; existing boards need no migration. Upgrade every client that shares a board: 0.19 and older reject Tasks without acceptance criteria.
+
+### Added
+
+- `tandem add task TITLE --claim NAME` creates a Task already in progress and claimed by NAME, in one step.
+- `list --json` items carry `blockedNote` (the reason a blocked Accord is waiting), `question` (the validation note), `archivedAt` and `outcome`, each `null` when absent.
+
+### Changed
+
+- Acceptance criteria are optional for every Task kind, at creation and on update; fill them in as the work becomes clear.
+- `review ID --note TEXT` no longer needs `--criterion`; when given, it must still match an acceptance criterion.
+- `accord rework ID --note TEXT` on a Task in validation returns it to work, clears the validation fields and records the note under `## Feedback`, whether or not the Task was delivered.
+
 ## 0.19.0
 
 Protocol remains 0.5.0; existing boards need no migration.
