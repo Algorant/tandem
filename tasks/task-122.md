@@ -6,12 +6,15 @@ title: "Update tandem to 0.20.0 on x1nano"
 state: "in-progress"
 tags: ["needs-x1nano"]
 accord:
-  status: "claimed"
+  status: "delivered"
   acceptance: ["tandem --version on x1nano reports 0.20.0"]
   claimedAt: "2026-11-30T19:37:15Z"
-  updatedAt: "2026-11-30T19:37:15Z"
+  deliveredAt: "2026-11-30T19:37:17Z"
+  summary: "tandem updated to 0.20.0 on x1nano"
+  evidence: ["ssh x1nano: MISE_USE_VERSIONS_HOST=0 mise up github:Algorant/tandem -> Upgraded 1 tool: github:Algorant/tandem 0.19.0 -> 0.20.0", "ssh x1nano: tandem --version reports 0.20.0, resolved at /home/algorant/.local/share/mise/shims/tandem", "ssh x1nano: answer absent, acknowledge absent, review --gate absent, add --hold absent (no rolled-back change present)"]
+  updatedAt: "2026-11-30T19:37:17Z"
 createdAt: "2026-11-30T03:27:18Z"
-updatedAt: "2026-11-30T19:37:15Z"
+updatedAt: "2026-11-30T19:37:17Z"
 assignee: "tandem-ceph"
 ---
 
