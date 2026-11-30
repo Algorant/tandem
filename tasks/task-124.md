@@ -6,13 +6,13 @@ title: "Acknowledge completed reports"
 state: in-progress
 effort: "small"
 assignee: "pi:acknowledge-completed-reports"
-tags: ["protocol", "ask"]
+tags: ["protocol"]
 accord:
   status: "claimed"
   claimedAt: "2026-11-30T16:17:15Z"
   updatedAt: "2026-11-30T16:28:29Z"
 createdAt: "2026-11-30T16:17:00Z"
-updatedAt: "2026-11-30T16:28:29Z"
+updatedAt: "2026-11-30T16:31:26Z"
 ---
 
 ## Description
