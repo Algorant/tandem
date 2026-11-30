@@ -10,9 +10,9 @@ tags: ["protocol", "ask"]
 accord:
   status: "claimed"
   claimedAt: "2026-11-30T16:17:15Z"
-  updatedAt: "2026-11-30T16:17:15Z"
+  updatedAt: "2026-11-30T16:28:29Z"
 createdAt: "2026-11-30T16:17:00Z"
-updatedAt: "2026-11-30T16:17:15Z"
+updatedAt: "2026-11-30T16:28:29Z"
 ---
 
 ## Description
