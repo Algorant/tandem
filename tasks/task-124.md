@@ -5,14 +5,14 @@ type: task
 title: "Acknowledge completed reports"
 state: in-progress
 effort: "small"
-assignee: "tandem-ceph"
+assignee: "pi:acknowledge-completed-reports"
 tags: ["protocol", "ask"]
 accord:
   status: "claimed"
-  claimedAt: "2026-11-30T16:17:00Z"
-  updatedAt: "2026-11-30T16:17:00Z"
+  claimedAt: "2026-11-30T16:17:15Z"
+  updatedAt: "2026-11-30T16:17:15Z"
 createdAt: "2026-11-30T16:17:00Z"
-updatedAt: "2026-11-30T16:17:00Z"
+updatedAt: "2026-11-30T16:17:15Z"
 ---
 
 ## Description
