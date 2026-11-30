@@ -3,14 +3,16 @@ id: task-122
 uid: c9b6298b-2d22-4131-891a-06e253309d8e
 type: task
 title: "Update tandem to 0.20.0 on x1nano"
-state: todo
+state: "in-progress"
 tags: ["needs-x1nano"]
 accord:
-  status: "ready"
+  status: "claimed"
   acceptance: ["tandem --version on x1nano reports 0.20.0"]
-  updatedAt: "2026-11-30T03:27:18Z"
+  claimedAt: "2026-11-30T19:37:15Z"
+  updatedAt: "2026-11-30T19:37:15Z"
 createdAt: "2026-11-30T03:27:18Z"
-updatedAt: "2026-11-30T03:27:18Z"
+updatedAt: "2026-11-30T19:37:15Z"
+assignee: "tandem-ceph"
 ---
 
 ## Description
