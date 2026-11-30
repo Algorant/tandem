@@ -8,12 +8,12 @@ tags: ["protocol", "ask"]
 accord:
   status: "claimed"
   acceptance: ["Herdra approves Tandem's plan for the framework reset", "The approved changes land in one revertible release and the real check passes"]
-  claimedAt: "2026-11-30T02:49:56Z"
+  claimedAt: "2026-11-30T03:10:50Z"
   validation: ["$ just dev-check"]
-  updatedAt: "2026-11-30T03:10:39Z"
+  updatedAt: "2026-11-30T03:10:50Z"
 createdAt: "2026-11-30T02:49:38Z"
-updatedAt: "2026-11-30T03:10:39Z"
-assignee: "tandem-ceph"
+updatedAt: "2026-11-30T03:10:50Z"
+assignee: "tandem-fast-path"
 effort: "medium"
 relatedFiles: ["tandem/src/app/tasks.rs", "tandem/src/app/accord.rs", "tandem/src/app/review.rs", "tandem/src/app/dto.rs", "tandem/src/protocol/document.rs", "tandem/src/protocol/accord.rs", "protocol/README.md", "docs/"]
 ---
