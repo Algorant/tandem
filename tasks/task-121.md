@@ -3,14 +3,16 @@ id: task-121
 uid: 8f481cb7-cd30-409f-842c-4607b7df746d
 type: task
 title: "Fast path and one-list support for the Herdra framework"
-state: todo
+state: "in-progress"
 tags: ["protocol", "ask"]
 accord:
-  status: "ready"
+  status: "claimed"
   acceptance: ["Herdra approves Tandem's plan for the framework reset", "The approved changes land in one revertible release and the real check passes"]
-  updatedAt: "2026-11-30T02:49:38Z"
+  claimedAt: "2026-11-30T02:49:56Z"
+  updatedAt: "2026-11-30T02:49:56Z"
 createdAt: "2026-11-30T02:49:38Z"
-updatedAt: "2026-11-30T02:49:38Z"
+updatedAt: "2026-11-30T02:49:56Z"
+assignee: "tandem-ceph"
 ---
 
 ## Description
