@@ -3,7 +3,6 @@ id: task-124
 uid: 60a83ee7-0ff5-4040-a454-a6227f2aa6eb
 type: task
 title: "Acknowledge completed reports"
-state: in-progress
 effort: "small"
 assignee: "pi:acknowledge-completed-reports"
 tags: ["protocol"]
@@ -12,7 +11,11 @@ accord:
   claimedAt: "2026-11-30T16:17:15Z"
   updatedAt: "2026-11-30T16:28:29Z"
 createdAt: "2026-11-30T16:17:00Z"
-updatedAt: "2026-11-30T16:31:36Z"
+updatedAt: "2026-11-30T16:32:30Z"
+archivedAt: "2026-11-30T16:32:30Z"
+resolution:
+  outcome: "canceled"
+  note: "Algorant ordered immediate rollback of the Acknowledge completed reports work (task-124) only; the guarded answer/finish change is separate and stays. The unmerged attempt is preserved before removal: tag preserved/task-124-acknowledge (1cfc690), plus a bundle and patch at ~/.local/state/tandem/. Nothing was merged into main, released or installed."
 ---
 
 ## Description
