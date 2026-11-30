@@ -468,3 +468,4 @@
 {"ts":"2026-11-30T16:32:30Z","event":"task.canceled","id":"task-124","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":468,"data":{"reason":"Algorant ordered immediate rollback of the Acknowledge completed reports work (task-124) only; the guarded answer/finish change is separate and stays. The unmerged attempt is preserved before removal: tag preserved/task-124-acknowledge (1cfc690), plus a bundle and patch at ~/.local/state/tandem/. Nothing was merged into main, released or installed."}}
 {"ts":"2026-11-30T16:40:15Z","event":"task.created","id":"task-125","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":469,"data":{"title":"Verify the Tandem rollback"}}
 {"ts":"2026-11-30T16:41:08Z","event":"accord.claimed","id":"task-125","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":470,"data":{}}
+{"ts":"2026-11-30T16:41:17Z","event":"accord.delivered","id":"task-125","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":471,"data":{}}
