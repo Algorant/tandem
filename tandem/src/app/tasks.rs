@@ -19,8 +19,8 @@ use crate::project::{
 };
 use crate::protocol::accord::{status as accord_status, AccordRecord};
 use crate::protocol::document::{
-    acceptance_is_optional, is_absolute_reference_url, parse_field_values, validate_task_kind,
-    EFFORTS, KIND_PAPERCUT, PAPERCUT_DEFAULT_PRIORITY, PRIORITIES,
+    is_absolute_reference_url, parse_field_values, validate_task_kind, EFFORTS, KIND_PAPERCUT,
+    PAPERCUT_DEFAULT_PRIORITY, PRIORITIES,
 };
 use crate::protocol::hierarchy::{
     papercut_subtask_message, DocumentLocation, ParentRelationship, TaskRole,
@@ -57,8 +57,14 @@ fn push_array_line(lines: &mut Vec<String>, key: &str, values: &[String]) {
 /// so creation and transitions can never write different shapes.
 fn render_accord_block_for_new_task(options: &AddOptions, now: &str) -> String {
     render_accord_block(&AccordRecord {
-        status: "ready".to_string(),
+        status: if options.assignee.is_some() {
+            "claimed"
+        } else {
+            "ready"
+        }
+        .to_string(),
         acceptance: options.acceptance.clone(),
+        claimed_at: options.assignee.as_ref().map(|_| now.to_string()),
         constraints: options.constraints.clone(),
         validations: options.validations.clone(),
         updated_at: now.to_string(),
@@ -197,7 +203,15 @@ pub(crate) fn add(workspace: &TandemProject, options: AddOptions) -> Result<AddO
     let _hierarchy_lock = project::write::HierarchyLock::acquire(workspace)?;
     let title =
         require_nonempty(options.title.as_deref(), "add requires --title <title>")?.to_string();
-    let state = options.state.as_deref().unwrap_or("todo").to_string();
+    let state = options
+        .state
+        .as_deref()
+        .unwrap_or(if options.assignee.is_some() {
+            "in-progress"
+        } else {
+            "todo"
+        })
+        .to_string();
     validate_state(workspace, &state)?;
     validate_task_kind_option(options.kind.as_deref(), "add --kind")?;
     let kind = options
@@ -206,11 +220,6 @@ pub(crate) fn add(workspace: &TandemProject, options: AddOptions) -> Result<AddO
         .map(str::trim)
         .filter(|value| !value.is_empty())
         .map(str::to_string);
-    if options.acceptance.is_empty() && !acceptance_is_optional(kind.as_deref()) {
-        return Err(Error::usage(
-            "add requires at least one --acceptance <text>; only --kind papercut may omit it",
-        ));
-    }
     validate_optional_vocabulary(
         options.priority.as_deref(),
         "add --priority",
@@ -285,11 +294,11 @@ pub(crate) fn add(workspace: &TandemProject, options: AddOptions) -> Result<AddO
         hierarchy.documents.values().map(|doc| doc.id()),
         allocation_prefix,
     );
-    let prepared_events = prepare_event(
-        workspace,
-        "task.created",
-        serde_json::json!({"title": title}),
-    )?;
+    let mut event_specs = vec![("task.created", serde_json::json!({"title": title}))];
+    if options.assignee.is_some() {
+        event_specs.push(("accord.claimed", serde_json::json!({})));
+    }
+    let prepared_events = prepare_events(workspace, event_specs)?;
     let created = create_record(
         workspace,
         &workspace.tasks_dir,
@@ -814,14 +823,6 @@ fn apply_accord_definition_update(
         .clear
         .iter()
         .any(|field| field == "acceptance" || field == "criterion");
-    let final_kind = options.kind.as_deref().map(str::trim).or(doc.kind());
-    let acceptance_optional = acceptance_is_optional(final_kind);
-    if clears_acceptance && !acceptance_optional {
-        return Err(Error::user(format!(
-            "Validation failed: {} cannot clear acceptance; an active task requires at least one criterion (only a papercut may have none)",
-            doc.id()
-        )));
-    }
 
     let mut accord = AccordRecord::from_document(doc, &current_timestamp());
     let mut changed = false;
@@ -858,12 +859,6 @@ fn apply_accord_definition_update(
         &options.acceptance,
         clears_acceptance,
     );
-    if options.kind.is_some() && acceptance.is_empty() && !acceptance_optional {
-        return Err(Error::user(format!(
-            "Validation failed: {} requires at least one acceptance criterion unless it is a papercut; add --acceptance <text>",
-            doc.id()
-        )));
-    }
     let mut constraints = accord.constraints.clone();
     apply(
         changes,
@@ -1507,15 +1502,17 @@ mod tests {
         assert!(!content.contains("no new deps"));
         assert!(content.contains("first"));
 
-        let rejected = update(
+        let cleared_acceptance = update(
             &project,
             UpdateOptions {
                 id: created.id.clone(),
                 clear: vec!["acceptance".to_string()],
                 ..Default::default()
             },
-        );
-        assert!(rejected.is_err(), "clearing acceptance must be rejected");
+        )
+        .unwrap();
+        let content = std::fs::read_to_string(cleared_acceptance.path).unwrap();
+        assert!(!content.contains("acceptance"));
 
         std::fs::remove_dir_all(project.root()).unwrap();
     }
@@ -1568,7 +1565,7 @@ mod tests {
     }
 
     #[test]
-    fn papercut_needs_only_a_title_defaults_low_and_never_becomes_a_subtask() {
+    fn tasks_allow_omitted_acceptance_and_papercut_defaults_low_without_becoming_subtasks() {
         let root = std::env::temp_dir().join(format!(
             "tandem-app-papercut-{}",
             SystemTime::now()
@@ -1598,8 +1595,28 @@ mod tests {
             .unwrap()
             .contains("priority: \"high\""));
 
+        let claimed = add(
+            &project,
+            AddOptions {
+                title: Some("Claimed at creation".to_string()),
+                assignee: Some("herdra".to_string()),
+                tags: vec!["ask".to_string()],
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        let claimed_source = fs::read_to_string(&claimed.path).unwrap();
+        assert!(claimed_source.contains("state: in-progress"));
+        assert!(claimed_source.contains("assignee: \"herdra\""));
+        assert!(claimed_source.contains("status: \"claimed\""));
+        assert!(!claimed_source.contains("  acceptance:"));
+        assert!(project
+            .read_events_tolerant(&mut Vec::new())
+            .iter()
+            .any(|event| event.id == claimed.id && event.event == "accord.claimed"));
+
         for kind in [None, Some("research"), Some("epic")] {
-            let error = add(
+            let created = add(
                 &project,
                 AddOptions {
                     title: Some("No acceptance".to_string()),
@@ -1607,11 +1624,9 @@ mod tests {
                     ..Default::default()
                 },
             )
-            .unwrap_err();
-            assert_eq!(
-                error.message,
-                "add requires at least one --acceptance <text>; only --kind papercut may omit it"
-            );
+            .unwrap();
+            let source = fs::read_to_string(created.path).unwrap();
+            assert!(!source.contains("  acceptance:"), "{source}");
         }
 
         let epic = add(

@@ -96,7 +96,7 @@ pub(crate) struct AddArgs {
 }
 #[derive(Debug, Subcommand)]
 pub(crate) enum AddCommand {
-    Task(AddTaskArgs),
+    Task(Box<AddTaskArgs>),
     Decision(AddDecisionArgs),
 }
 #[derive(Debug, Args)]
@@ -107,6 +107,8 @@ pub(crate) struct AddTaskArgs {
     pub(crate) acceptance: Vec<String>,
     #[arg(long, allow_hyphen_values = true)]
     pub(crate) body: Option<String>,
+    #[arg(long, allow_hyphen_values = true)]
+    pub(crate) claim: Option<String>,
     #[arg(long)]
     pub(crate) kind: Option<String>,
     #[arg(long)]
@@ -308,7 +310,7 @@ pub(crate) struct ReleaseArgs {
 pub(crate) struct ReviewArgs {
     pub(crate) id: String,
     #[arg(long, allow_hyphen_values = true)]
-    pub(crate) criterion: String,
+    pub(crate) criterion: Option<String>,
     #[arg(long, allow_hyphen_values = true)]
     pub(crate) note: String,
     #[arg(long)]

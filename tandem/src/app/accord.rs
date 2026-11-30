@@ -252,7 +252,9 @@ fn apply_validation_action(
     validate_task_document_against_hierarchy(workspace, &doc, &hierarchy)?;
 
     let previous_status = accord_status(&doc).unwrap_or("missing").to_string();
-    if normalize_accord_status(&previous_status) != "delivered" {
+    if matches!(action, ValidationAction::Accept { .. })
+        && normalize_accord_status(&previous_status) != "delivered"
+    {
         return Err(Error::user(format!(
             "{} has accord.status={previous_status}; Validation sign-off actions require delivered",
             doc.id()
@@ -416,6 +418,26 @@ pub(crate) fn transition(
     action: &str,
     options: AccordOptions,
 ) -> Result<AccordTransitionOutcome, Error> {
+    if action == "rework" {
+        let hierarchy = hierarchy_from_workspace(workspace)?;
+        if let Some(doc) = hierarchy.document(&options.id) {
+            if doc.location == DocumentLocation::Board && doc.field("state") == Some("validation") {
+                let feedback = options.note.as_deref().unwrap_or("");
+                let previous_status = accord_status(doc).unwrap_or("missing").to_string();
+                let path = doc.path.clone();
+                let outcome = request_validation_rework(workspace, &options.id, "cli", feedback)?;
+                return Ok(AccordTransitionOutcome {
+                    id: outcome.id,
+                    previous_status,
+                    status: "rework".to_string(),
+                    previous_state: "validation".to_string(),
+                    synced_state: Some(outcome.state),
+                    event_name: "validation.rework".to_string(),
+                    path,
+                });
+            }
+        }
+    }
     let status = accord::status_for_action(action)
         .ok_or_else(|| Error::usage(format!("unknown accord action `{action}`")))?;
     let _hierarchy_lock = project::write::HierarchyLock::acquire(workspace)?;
@@ -833,7 +855,7 @@ mod tests {
         let path = project.tasks_dir.join("task-1.md");
         fs::write(
             &path,
-            "---\nid: task-1\ntype: task\ntitle: Delivered\nstate: validation\naccord:\n  status: delivered\n---\n# Body\n",
+            "---\nid: task-1\ntype: task\ntitle: Delivered\nstate: validation\naccord:\n  status: claimed\n---\n# Body\n",
         )
         .unwrap();
 

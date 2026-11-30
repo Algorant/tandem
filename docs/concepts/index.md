@@ -5,7 +5,7 @@ description: Tasks, Accords, Decisions, Rules, and board sync.
 
 ## Tasks and Accords
 
-A Task is a unit of work; most Tasks need acceptance criteria, while a title-only papercut is the exception. An Accord records who claimed it and what they delivered. `accord claim` starts work, `accord deliver` records a summary and evidence, and `complete` normally accepts a delivered Task and moves it to Logs. If the result needs a human check, `review` sends one acceptance criterion to `validation`; `accord rework` returns it to work. Review status is not a stored field.
+A Task is a unit of work; acceptance criteria are optional for every kind. An Accord records who claimed it and what they delivered. `add task TITLE --claim NAME` creates work directly as in-progress and claimed; otherwise `accord claim` starts it. `accord deliver` records a summary and evidence, and `complete` normally accepts a delivered Task and moves it to Logs. If the result needs a human check, `review --note TEXT` sends it to `validation`; an optional criterion must match one of the Task's acceptance criteria. `accord rework` returns it to work, clears validation metadata, and records the feedback under `## Feedback`. Review status is not a stored field.
 
 An Epic groups Tasks; a Task may have leaf Subtasks. Decisions record durable choices and begin as `proposed`. Rules in `.tandem/rules/` give people and agents project guidance.
 

@@ -52,6 +52,10 @@ pub(crate) struct DocumentListItemDto {
     pub(crate) parent_id: Option<String>,
     pub(crate) tags: Vec<String>,
     pub(crate) accord_status: Option<String>,
+    pub(crate) blocked_note: Option<String>,
+    pub(crate) question: Option<String>,
+    pub(crate) archived_at: Option<String>,
+    pub(crate) outcome: Option<String>,
     pub(crate) updated_at: Option<String>,
 }
 
@@ -71,6 +75,12 @@ pub(crate) fn list_item(document: &Document) -> DocumentListItemDto {
         parent_id: document.field("parentId").map(str::to_string),
         tags: values(document, "tags"),
         accord_status: accord_status(document).map(str::to_string),
+        blocked_note: (accord_status(document) == Some("blocked"))
+            .then(|| document.field("accord.note").map(str::to_string))
+            .flatten(),
+        question: document.field("validation.note").map(str::to_string),
+        archived_at: document.field("archivedAt").map(str::to_string),
+        outcome: document.field("resolution.outcome").map(str::to_string),
         updated_at: document.field("updatedAt").map(str::to_string),
     }
 }

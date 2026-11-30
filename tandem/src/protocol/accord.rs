@@ -299,12 +299,6 @@ mod tests {
     }
 
     #[test]
-    fn ready_requires_acceptance_at_the_application_boundary() {
-        assert!(STATUSES.contains(&"ready"));
-        assert!(!ACTIONS.contains(&"accept"));
-    }
-
-    #[test]
     fn workflow_alignment_is_visible_without_collapsing_state() {
         let document = Document::new(
             HashMap::from([

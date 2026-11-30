@@ -8,7 +8,7 @@ The `tandem` command finds the nearest workspace from the current directory. Run
 | Command | Use |
 | --- | --- |
 | `init [--title TITLE]` | Create a board with six enabled starter rules; report rules and existing agent-file pointers. |
-| `add task TITLE --acceptance TEXT` | Create a Task; repeat `--acceptance` for more criteria. |
+| `add task TITLE [--acceptance TEXT] [--claim NAME]` | Create a Task; repeat optional `--acceptance` for criteria. `--claim` creates it directly in-progress and claimed. |
 | `add decision TITLE` | Record a durable decision. |
 | `show ID` · `assignment ID` | Read a record or a Task's delegation details. |
 | `list [--no-sync]` · `search QUERY` | Find Board items; use `--scope archived` for Logs. `--no-sync` skips the board refresh, so display callers can poll without Git work. |
@@ -16,7 +16,7 @@ The `tandem` command finds the nearest workspace from the current directory. Run
 | `accord claim ID --assignee NAME` | Claim work. |
 | `accord deliver ID --summary TEXT --evidence TEXT` | Record the result and evidence. Repeat `--evidence` as needed. |
 | `accord rework ID --note TEXT` · `accord block ID --note TEXT` · `accord resume ID` · `accord release ID --note TEXT` · `accord fail ID --note TEXT` | Manage an Accord. |
-| `review ID --criterion TEXT --note TEXT` | Send an acceptance criterion for human validation. |
+| `review ID --note TEXT [--criterion TEXT]` | Request human validation; an optional criterion must match an acceptance criterion. |
 | `complete ID` · `cancel ID --note TEXT` | Accept delivered work into Logs or cancel a Task. |
 | `link add\|remove ID TYPE TARGET` | Manage typed Task links. |
 | `sync` · `sync status` · `sync resolve ID --keep local\|remote\|edited` | Synchronize and inspect or resolve board changes. |
@@ -41,6 +41,6 @@ With `--json`, commands return an envelope such as:
 {"ok":true,"data":{},"warnings":[]}
 ```
 
-`list --json` items carry `id`, `type`, `kind`, `title`, `location`, `state`, `priority`, `effort`, `assignee`, `parentId`, `tags`, `accordStatus` and `updatedAt`, so one call per board covers a window's needs. With `--no-sync` the command reads local files only: no Git, no network, and possibly a board another client has not refreshed yet.
+`list --json` items carry `id`, `type`, `kind`, `title`, `location`, `state`, `priority`, `effort`, `assignee`, `parentId`, `tags`, `accordStatus`, `blockedNote`, `question`, `archivedAt`, `outcome` and `updatedAt`. The four new fields are `null` when absent; `blockedNote` is populated only for a blocked Accord. With `--no-sync` the command reads local files only: no Git, no network, and possibly a board another client has not refreshed yet.
 
 JSON errors instead return `ok: false` and an `error` object (no `data` or `warnings`): `{"ok":false,"error":{"code":"...","message":"...","details":{}}}`. Human-readable output is the default. For a Task workflow, see the [Quickstart](/quick-start/).

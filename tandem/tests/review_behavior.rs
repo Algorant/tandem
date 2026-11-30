@@ -199,7 +199,7 @@ fn mismatched_criterion_is_rejected_without_record_event_or_git_mutation() {
 }
 
 #[test]
-fn empty_or_blank_criterion_is_a_usage_error_without_mutation() {
+fn supplied_empty_or_blank_criterion_is_rejected_without_mutation() {
     let root = setup("empty");
     let task_path = root.join(".tandem/tasks/task-1.md");
     let before_record = fs::read(&task_path).unwrap();
@@ -220,13 +220,13 @@ fn empty_or_blank_criterion_is_a_usage_error_without_mutation() {
         );
         assert_eq!(
             rejected.status.code(),
-            Some(2),
+            Some(1),
             "criterion {criterion:?}: {}",
             String::from_utf8_lossy(&rejected.stderr)
         );
         let stderr = String::from_utf8_lossy(&rejected.stderr);
         assert!(
-            stderr.contains("requires --criterion"),
+            stderr.contains("has no acceptance criterion"),
             "unexpected error for {criterion:?}: {stderr}"
         );
         assert_eq!(fs::read(&task_path).unwrap(), before_record);

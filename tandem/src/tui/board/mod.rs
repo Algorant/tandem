@@ -2966,7 +2966,7 @@ pub(super) fn accord_cli_hint(id: &str, status: &str) -> String {
             "tandem accord deliver {id} --summary <text> --evidence <text> [--file-changed <path>]"
         ),
         "delivered" => {
-            format!("tandem complete {id} OR tandem review {id} --criterion <text> --note <text>")
+            format!("tandem complete {id} OR tandem review {id} --note <text> [--criterion <text>]")
         }
         "accepted" => format!("tandem complete {id}"),
         "rework" => format!("tandem accord deliver {id} --summary <text> --evidence <text>"),

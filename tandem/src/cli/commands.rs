@@ -206,6 +206,7 @@ fn add(args: AddArgs, json: bool) -> Result<super::StartupRequest, CliError> {
                     title: Some(task.title),
                     acceptance: task.acceptance,
                     description: task.body,
+                    assignee: task.claim,
                     kind: task.kind,
                     priority: task.priority,
                     effort: task.effort,
@@ -745,7 +746,7 @@ fn review(args: ReviewArgs, json: bool) -> Result<super::StartupRequest, CliErro
         "request",
         app::review::ReviewOptions {
             id,
-            criterion: Some(args.criterion),
+            criterion: args.criterion,
             note: Some(args.note),
             reviewer: args.reviewer,
             ..Default::default()

@@ -38,12 +38,12 @@ Active Tasks have `state` and a mandatory `accord`. State is exactly `todo`, `in
 
 | Kind | Required at `add` | Default | Placement |
 | --- | --- | --- | --- |
-| none (standard) | title, at least one `acceptance` criterion | none | root, Epic child, or Subtask |
-| `epic` | title, at least one `acceptance` criterion | none | root only |
-| `research` | title, at least one `acceptance` criterion | none | anywhere, including as a Subtask |
-| `papercut` | title only; `acceptance` optional | `priority: low`, overridable | root Task or direct child of an Epic; **never a Subtask** |
+| none (standard) | title | none | root, Epic child, or Subtask |
+| `epic` | title | none | root only |
+| `research` | title | none | anywhere, including as a Subtask |
+| `papercut` | title | `priority: low`, overridable | root Task or direct child of an Epic; **never a Subtask** |
 
-Only a papercut may have no acceptance criterion; `update --clear acceptance` is valid only for a papercut, and changing a papercut to another kind requires an acceptance criterion in the same update. A papercut is placed at the top level or directly under an Epic. Creating one beneath a Task, reparenting one into a Task, or changing the kind of an existing Subtask to `papercut` is a structural validation error, and a board containing such a record is invalid. Archived Logs keep any legacy `research`/`papercut` tags unchanged; nothing reads them as kinds.
+Acceptance criteria are optional for every Task kind at creation and update; `update --clear acceptance` is valid for any Task. A papercut is placed at the top level or directly under an Epic. Creating one beneath a Task, reparenting one into a Task, or changing the kind of an existing Subtask to `papercut` is a structural validation error, and a board containing such a record is invalid. Archived Logs keep any legacy `research`/`papercut` tags unchanged; nothing reads them as kinds.
 
 Decision metadata includes `status` (`proposed`, `accepted`, `rejected`, `deprecated`, `superseded`), automatic `createdAt`/`updatedAt`, automatic `decidedAt` on acceptance or rejection, `deciders`, `supersedes`, `references`, and `tags`. ADR prose belongs in the Markdown body. There are no manual `date`, `supersededBy`, or prose metadata flags.
 
@@ -76,7 +76,7 @@ This additive field keeps protocol **0.5.0**. **Upgrade every sharing client to 
 
 ## Accord and archive
 
-Accord statuses are `ready`, `claimed`, `delivered`, `rework`, `blocked`, and terminal `accepted` or `failed` in Logs. `ready` requires acceptance criteria. `claim` sets top-level `assignee`; `release` clears it and returns to `ready`; `deliver` requires a summary and at least one evidence entry containing non-whitespace text; `resume` changes blocked to claimed. `complete` atomically accepts delivered work and archives it. `fail` atomically archives failed work. `cancel` archives canceled work. Archived records retain the full Task and Accord plus required `archivedAt` and `resolution.outcome`. `resolution.note` and `resolution.reviewer` are optional; delivery evidence is not duplicated.
+Accord statuses are `ready`, `claimed`, `delivered`, `rework`, `blocked`, and terminal `accepted` or `failed` in Logs. Acceptance criteria are optional and do not gate `ready`, delivery, or completion. `add task TITLE --claim NAME` creates the Task as `in-progress` with a claimed Accord and top-level `assignee` in one write, recording the `accord.claimed` event; `claim` sets top-level `assignee`; `release` clears it and returns to `ready`; `deliver` requires a summary and at least one evidence entry containing non-whitespace text; `resume` changes blocked to claimed. `complete` atomically accepts delivered work and archives it. `fail` atomically archives failed work. `cancel` archives canceled work. Archived records retain the full Task and Accord plus required `archivedAt` and `resolution.outcome`. `resolution.note` and `resolution.reviewer` are optional; delivery evidence is not duplicated.
 
 External dependencies. `blockers` are workspace-local: each entry must be the ID of a document that resolves in the same workspace, on the Board or in Logs. They accept no free text, URL, or ID from another workspace, and Tandem does not look into other boards. A dependency outside the workspace is recorded in the Task body, optionally with an absolute `http(s)` URL in `references`, and expressed with an explicit Accord `block` and `resume`. Tandem never fetches or monitors an external condition and never resumes automatically; the owner resumes manually once it is met.
 
@@ -86,7 +86,7 @@ Completing a Task warns when its own Accord is neither delivered nor accepted. O
 
 Archive outcome and delivery status are distinct. `resolution.outcome` records how an archived record ended (`completed`, `canceled`, or `failed`) and is not an Accord status; a missing or legacy-only `completion.outcome` record is not positive evidence of completion and does not qualify for child-based closure.
 
-Validation is exceptional human escalation: `review <id>` requires the exact unresolved `criterion` and a `note`, enters `state: validation`, and may include a reviewer. Completion accepts; Accord rework returns to `in-progress`. Review status is not stored.
+Validation is exceptional human escalation: `review <id> --note TEXT` enters `state: validation` and may include a reviewer; optional `--criterion TEXT` must exactly match one of the Task's acceptance criteria when supplied. Without it, no `validation.criterion` is written. `accord rework` on a Task in validation returns it to `in-progress`, clears validation metadata, and appends the note under `## Feedback`. Completion accepts delivered work and archives it; Review status is not stored.
 
 `accord release <id> --note <text>` returns work to `ready`, resets workflow `state` to `todo`, and clears its assignee so the Task is claimable again. It accepts an optional `--disposition reassign|discarded`, defaulting to `reassign`; disposition is event data on `accord.released`, not an Accord status. Read projections derive `attemptCount` from `accord.claimed` events, `reworkCount` from `accord.rework` events, and `discardedCount` from released events whose disposition is `discarded`. Counts cover every attempt for the Task, including archived Tasks, and are not editable document fields. Adapters should record post-delivery corrections with `accord rework` rather than out-of-band messages so the counts remain accurate.
 

@@ -17,10 +17,6 @@ pub(crate) const KIND_PAPERCUT: &str = "papercut";
 /// Priority a papercut receives when none is given.
 pub(crate) const PAPERCUT_DEFAULT_PRIORITY: &str = "low";
 
-/// Only a papercut may exist without acceptance criteria.
-pub(crate) fn acceptance_is_optional(kind: Option<&str>) -> bool {
-    kind == Some(KIND_PAPERCUT)
-}
 pub(crate) const SUPPORTED_DOCUMENT_TYPES: &[&str] = &["task", "decision"];
 
 /// Parsed document meaning. Project code retains its source path and location

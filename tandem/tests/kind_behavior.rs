@@ -100,7 +100,7 @@ fn kind_vocabulary_is_epic_research_papercut() {
 }
 
 #[test]
-fn only_a_papercut_may_omit_acceptance_and_defaults_to_low_priority() {
+fn every_task_kind_may_omit_acceptance_and_papercut_defaults_to_low_priority() {
     let dir = root("minimum");
     let id = add(&dir, &["Rough edge", "--kind", "papercut"]);
     let record = show(&dir, &id);
@@ -122,12 +122,11 @@ fn only_a_papercut_may_omit_acceptance_and_defaults_to_low_priority() {
         vec!["add", "task", "No acceptance", "--kind", "research"],
         vec!["add", "task", "No acceptance", "--kind", "epic"],
     ] {
-        let error = fails(&dir, &args);
-        assert!(
-            error.contains(
-                "add requires at least one --acceptance <text>; only --kind papercut may omit it"
-            ),
-            "{args:?}: {error}"
+        let output = run(&dir, &args);
+        let id = output["data"]["id"].as_str().unwrap();
+        assert_eq!(
+            show(&dir, id)["accord"]["acceptance"],
+            serde_json::json!([])
         );
     }
 }
@@ -300,7 +299,7 @@ fn nesting_research_or_papercut_warns_and_recommends_a_link() {
 }
 
 #[test]
-fn acceptance_rules_follow_the_kind_on_update() {
+fn acceptance_is_optional_for_every_kind_on_update() {
     let dir = root("update");
     let papercut = add(
         &dir,
@@ -313,18 +312,15 @@ fn acceptance_rules_follow_the_kind_on_update() {
     );
 
     let task = add(&dir, &["Task", "--acceptance", "ok"]);
-    let error = fails(&dir, &["update", &task, "--clear", "acceptance"]);
-    assert!(
-        error.contains(&format!("{task} cannot clear acceptance; an active task requires at least one criterion (only a papercut may have none)")),
-        "{error}"
+    run(&dir, &["update", &task, "--clear", "acceptance"]);
+    assert_eq!(
+        show(&dir, &task)["accord"]["acceptance"],
+        serde_json::json!([])
     );
 
-    // Re-kinding an acceptance-less papercut needs acceptance in the same call.
-    let error = fails(&dir, &["update", &papercut, "--kind", "research"]);
-    assert!(
-        error.contains(&format!("{papercut} requires at least one acceptance criterion unless it is a papercut; add --acceptance <text>")),
-        "{error}"
-    );
+    // Re-kinding an acceptance-less papercut needs no acceptance criterion.
+    run(&dir, &["update", &papercut, "--kind", "research"]);
+    assert_eq!(show(&dir, &papercut)["kind"], "research");
     run(
         &dir,
         &[
