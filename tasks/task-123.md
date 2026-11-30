@@ -4,16 +4,16 @@ uid: 78f5c4ce-4cdf-4d83-9c4e-becb24eadbde
 type: task
 title: "Guarded answer and finish gate for Herdra's task status hook"
 state: in-progress
-assignee: "tandem-ceph"
+assignee: "pi:guarded-answer-gate"
 references: ["fb92378"]
 tags: ["protocol"]
 accord:
   status: "claimed"
-  claimedAt: "2026-11-30T15:38:09Z"
+  claimedAt: "2026-11-30T15:39:09Z"
   validation: ["$ just dev-check"]
-  updatedAt: "2026-11-30T15:38:35Z"
+  updatedAt: "2026-11-30T15:39:09Z"
 createdAt: "2026-11-30T15:38:09Z"
-updatedAt: "2026-11-30T15:38:35Z"
+updatedAt: "2026-11-30T15:39:09Z"
 effort: "medium"
 relatedFiles: ["tandem/src/app/review.rs", "tandem/src/app/accord.rs", "tandem/src/app/tasks.rs", "tandem/src/app/dto.rs", "protocol/README.md"]
 ---
