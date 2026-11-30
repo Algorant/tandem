@@ -469,3 +469,4 @@
 {"ts":"2026-11-30T16:40:15Z","event":"task.created","id":"task-125","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":469,"data":{"title":"Verify the Tandem rollback"}}
 {"ts":"2026-11-30T16:41:08Z","event":"accord.claimed","id":"task-125","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":470,"data":{}}
 {"ts":"2026-11-30T16:41:17Z","event":"accord.delivered","id":"task-125","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":471,"data":{}}
+{"ts":"2026-11-30T16:41:23Z","event":"task.completed","id":"task-125","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":472,"data":{}}
