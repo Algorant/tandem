@@ -15,6 +15,7 @@ pub(crate) enum ErrorKind {
     NotFound,
     Validation,
     Conflict,
+    Stale,
     Io,
     Internal,
 }
@@ -26,6 +27,10 @@ impl Error {
 
     pub(crate) fn user(message: impl Into<String>) -> Self {
         Self::new(ErrorKind::Internal, message)
+    }
+
+    pub(crate) fn stale(message: impl Into<String>) -> Self {
+        Self::new(ErrorKind::Stale, message)
     }
 
     pub(crate) fn new(kind: ErrorKind, message: impl Into<String>) -> Self {
@@ -47,6 +52,7 @@ impl Error {
             ErrorKind::NotFound => "not_found",
             ErrorKind::Validation => "validation",
             ErrorKind::Conflict => "conflict",
+            ErrorKind::Stale => "stale",
             ErrorKind::Io => "io",
             ErrorKind::Internal => "internal",
         }

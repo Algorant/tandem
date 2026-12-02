@@ -60,6 +60,16 @@ impl From<app::Error> for CliError {
     fn from(error: app::Error) -> Self {
         if error.kind == app::ErrorKind::Usage {
             CliError::usage(error.message)
+        } else if error.kind == app::ErrorKind::Stale {
+            let message = error.message;
+            CliError {
+                message: message.clone(),
+                code: 1,
+                json: false,
+                envelope: Some(
+                    serde_json::json!({"ok":false,"error":{"code":"stale","message":message,"details":{}}}),
+                ),
+            }
         } else {
             CliError::user(error.message)
         }

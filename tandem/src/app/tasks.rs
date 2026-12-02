@@ -159,6 +159,7 @@ pub(crate) struct CompleteOptions {
     pub(crate) id: String,
     pub(crate) note: Option<String>,
     pub(crate) reviewer: Option<String>,
+    pub(crate) review_answer: Option<crate::app::dto::LastAnswerDto>,
     /// Resolve the Task as fixed by this record (a typed `fixed-by` link).
     pub(crate) fixed_by: Option<String>,
 }
@@ -168,6 +169,7 @@ pub(crate) struct CompleteOutcome {
     pub(crate) id: String,
     pub(crate) board_path: PathBuf,
     pub(crate) log_path: PathBuf,
+    pub(crate) archived_at: String,
     pub(crate) warnings: Vec<String>,
     pub(crate) has_completion_warnings: bool,
 }
@@ -184,6 +186,7 @@ pub(crate) struct CancelOutcome {
     pub(crate) reason: String,
     pub(crate) board_path: PathBuf,
     pub(crate) log_path: PathBuf,
+    pub(crate) archived_at: String,
 }
 
 /// Warning for a research or papercut Task placed under a parent. The
@@ -914,7 +917,19 @@ pub(crate) fn complete(
     workspace: &TandemProject,
     options: CompleteOptions,
 ) -> Result<CompleteOutcome, Error> {
-    let _hierarchy_lock = project::write::HierarchyLock::acquire(workspace)?;
+    complete_with_lock(workspace, options, false)
+}
+
+pub(crate) fn complete_with_lock(
+    workspace: &TandemProject,
+    options: CompleteOptions,
+    lock_held: bool,
+) -> Result<CompleteOutcome, Error> {
+    let _hierarchy_lock = if lock_held {
+        None
+    } else {
+        Some(project::write::HierarchyLock::acquire(workspace)?)
+    };
     let hierarchy = hierarchy_from_workspace(workspace)?;
     let doc = hierarchy
         .document(&options.id)
@@ -979,6 +994,7 @@ pub(crate) fn complete(
     warnings.extend(workspace_deprecation_warnings(workspace)?);
     let (content, signature) = read_file_snapshot(workspace, &doc.path)?;
     let now = current_timestamp();
+    let archived_at = now.clone();
     // Protocol 0.3.0 (D16/D39): completing a delivered Task atomically accepts
     // the Accord and archives it; there is no accepted-but-active state.
     let mut accord = AccordRecord::from_document(&doc, &now);
@@ -991,19 +1007,31 @@ pub(crate) fn complete(
     let mut updates = BTreeMap::new();
     updates.insert("updatedAt".to_string(), now.clone());
     updates.insert("archivedAt".to_string(), now);
+    let mut removals = vec![
+        "state",
+        "completedAt",
+        "completionSummary",
+        "completionValidation",
+        "completionReviewer",
+        "filesChanged",
+        "validation.questionId",
+        "validation.questionKind",
+    ];
+    if let Some(answer) = options.review_answer.as_ref() {
+        updates.insert(
+            "lastAnswer.questionId".to_string(),
+            answer.question_id.clone(),
+        );
+        updates.insert("lastAnswer.action".to_string(), answer.action.clone());
+        updates.insert("lastAnswer.note".to_string(), answer.note.clone());
+        if let Some(assignee) = answer.assignee.as_ref() {
+            updates.insert("lastAnswer.assignee".to_string(), assignee.clone());
+        } else {
+            removals.push("lastAnswer.assignee");
+        }
+    }
     let mut patched = patch_accord_content(&content, &accord)?;
-    patched = patch_frontmatter_content(
-        &patched,
-        &updates,
-        &[
-            "state",
-            "completedAt",
-            "completionSummary",
-            "completionValidation",
-            "completionReviewer",
-            "filesChanged",
-        ],
-    )?;
+    patched = patch_frontmatter_content(&patched, &updates, &removals)?;
     let patched = match &fixed_by_links {
         Some(links) => project::frontmatter::patch_links_content(&patched, links)?,
         None => patched,
@@ -1037,6 +1065,7 @@ pub(crate) fn complete(
         id: doc.id().to_string(),
         board_path: doc.path,
         log_path,
+        archived_at,
         warnings,
         has_completion_warnings,
     })
@@ -1047,7 +1076,21 @@ pub(crate) fn cancel(
     id: &str,
     reason: &str,
 ) -> Result<CancelOutcome, Error> {
-    let _hierarchy_lock = project::write::HierarchyLock::acquire(workspace)?;
+    cancel_with_lock(workspace, id, reason, None, false)
+}
+
+pub(crate) fn cancel_with_lock(
+    workspace: &TandemProject,
+    id: &str,
+    reason: &str,
+    review_answer: Option<crate::app::dto::LastAnswerDto>,
+    lock_held: bool,
+) -> Result<CancelOutcome, Error> {
+    let _hierarchy_lock = if lock_held {
+        None
+    } else {
+        Some(project::write::HierarchyLock::acquire(workspace)?)
+    };
     let reason = require_nonempty(Some(reason), "cancel requires --reason <text>")?.to_string();
     let hierarchy = hierarchy_from_workspace(workspace)?;
     hierarchy.validate_all_task_hierarchies()?;
@@ -1076,21 +1119,34 @@ pub(crate) fn cancel(
 
     let (content, signature) = read_file_snapshot(workspace, &doc.path)?;
     let now = current_timestamp();
+    let archived_at = now.clone();
     let mut updates = BTreeMap::new();
     updates.insert("updatedAt".to_string(), now.clone());
     updates.insert("archivedAt".to_string(), now);
-    let patched = patch_frontmatter_content(
-        &content,
-        &updates,
-        &[
-            "state",
-            "completedAt",
-            "completionSummary",
-            "completionValidation",
-            "completionReviewer",
-            "filesChanged",
-        ],
-    )?;
+    let mut removals = vec![
+        "state",
+        "completedAt",
+        "completionSummary",
+        "completionValidation",
+        "completionReviewer",
+        "filesChanged",
+        "validation.questionId",
+        "validation.questionKind",
+    ];
+    if let Some(answer) = review_answer.as_ref() {
+        updates.insert(
+            "lastAnswer.questionId".to_string(),
+            answer.question_id.clone(),
+        );
+        updates.insert("lastAnswer.action".to_string(), answer.action.clone());
+        updates.insert("lastAnswer.note".to_string(), answer.note.clone());
+        if let Some(assignee) = answer.assignee.as_ref() {
+            updates.insert("lastAnswer.assignee".to_string(), assignee.clone());
+        } else {
+            removals.push("lastAnswer.assignee");
+        }
+    }
+    let patched = patch_frontmatter_content(&content, &updates, &removals)?;
     let patched = patch_resolution_content(
         &patched,
         &ResolutionRecord {
@@ -1116,6 +1172,7 @@ pub(crate) fn cancel(
         reason,
         board_path: doc.path,
         log_path,
+        archived_at,
     })
 }
 

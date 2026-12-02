@@ -25,6 +25,7 @@ pub(crate) enum Command {
     Update(UpdateArgs),
     Accord(AccordArgs),
     Review(ReviewArgs),
+    Answer(AnswerArgs),
     Complete(CompleteArgs),
     Cancel(CancelArgs),
     /// Add or remove typed links between records
@@ -315,6 +316,18 @@ pub(crate) struct ReviewArgs {
     pub(crate) note: String,
     #[arg(long)]
     pub(crate) reviewer: Option<String>,
+    #[arg(long, value_parser = ["look"])]
+    pub(crate) kind: Option<String>,
+}
+#[derive(Debug, Args)]
+pub(crate) struct AnswerArgs {
+    pub(crate) id: String,
+    #[arg(long)]
+    pub(crate) question: String,
+    #[arg(long, value_parser = ["reply", "decline", "accept"])]
+    pub(crate) action: String,
+    #[arg(long, allow_hyphen_values = true)]
+    pub(crate) note: String,
 }
 #[derive(Debug, Args)]
 pub(crate) struct CompleteArgs {

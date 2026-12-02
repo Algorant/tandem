@@ -156,6 +156,7 @@ pub(crate) fn dispatch(command: Command, json: bool) -> Result<super::StartupReq
         Command::Update(args) => update(args, json),
         Command::Accord(args) => accord(args, json),
         Command::Review(args) => review(args, json),
+        Command::Answer(args) => answer(args, json),
         Command::Complete(args) => complete(args, json),
         Command::Cancel(args) => cancel(args, json),
         Command::Link(args) => link(args, json),
@@ -749,6 +750,7 @@ fn review(args: ReviewArgs, json: bool) -> Result<super::StartupRequest, CliErro
             criterion: args.criterion,
             note: Some(args.note),
             reviewer: args.reviewer,
+            kind: args.kind,
             ..Default::default()
         },
     )?;
@@ -768,6 +770,38 @@ fn review(args: ReviewArgs, json: bool) -> Result<super::StartupRequest, CliErro
     Ok(super::StartupRequest::Exit)
 }
 
+fn answer(args: AnswerArgs, json: bool) -> Result<super::StartupRequest, CliError> {
+    let (project, id) = open_write_for(&args.id)?;
+    let outcome = app::review::answer(
+        &project,
+        &id,
+        &args.question,
+        &args.action,
+        &args.note,
+        "cli",
+    )?;
+    let report = publish(&project);
+    let final_id = report.renamed(&outcome.row.id);
+    let mut row = outcome.row;
+    row.id = final_id.clone();
+    if json {
+        println!(
+            "{}",
+            serde_json::json!({"ok":true,"data":row,"warnings":outcome.warnings})
+        );
+    } else {
+        print_warnings(&outcome.warnings);
+        println!(
+            "Answered {} ({}, {}; {})",
+            final_id,
+            outcome.action,
+            outcome.state,
+            sync_text(&report)
+        );
+    }
+    Ok(super::StartupRequest::Exit)
+}
+
 fn complete(args: CompleteArgs, json: bool) -> Result<super::StartupRequest, CliError> {
     let (project, id) = open_write_for(&args.id)?;
     let fixed_by = args
@@ -780,6 +814,7 @@ fn complete(args: CompleteArgs, json: bool) -> Result<super::StartupRequest, Cli
             id,
             reviewer: args.reviewer,
             note: args.note,
+            review_answer: None,
             fixed_by,
         },
     )?;

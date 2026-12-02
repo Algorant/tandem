@@ -100,7 +100,7 @@ fn validate_accord_inputs(action: &str, options: &AccordOptions) -> Result<(), E
     Ok(())
 }
 
-fn apply_accord_action(
+pub(crate) fn apply_accord_action(
     accord: &mut AccordRecord,
     action: &str,
     status: &str,
@@ -290,6 +290,8 @@ fn apply_validation_action(
                     "completionValidation",
                     "completionReviewer",
                     "filesChanged",
+                    "validation.questionId",
+                    "validation.questionKind",
                     "validation.state",
                     "validation.criterion",
                     "validation.note",
@@ -341,6 +343,8 @@ fn apply_validation_action(
                 &patched,
                 &updates,
                 &[
+                    "validation.questionId",
+                    "validation.questionKind",
                     "validation.state",
                     "validation.criterion",
                     "validation.note",
@@ -376,7 +380,7 @@ fn normalize_accord_status(status: &str) -> String {
     status.trim().to_ascii_lowercase().replace('_', "-")
 }
 
-fn append_feedback_entry(
+pub(crate) fn append_feedback_entry(
     content: &str,
     timestamp: &str,
     source: &str,

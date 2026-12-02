@@ -34,9 +34,11 @@ pub(crate) struct DocumentSummaryDto {
     pub(crate) parent_relationship: Option<&'static str>,
     pub(crate) tags: Vec<String>,
     pub(crate) accord_status: Option<String>,
+    pub(crate) question_id: Option<String>,
+    pub(crate) question_kind: Option<String>,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, Debug)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct DocumentListItemDto {
     pub(crate) id: String,
@@ -54,6 +56,9 @@ pub(crate) struct DocumentListItemDto {
     pub(crate) accord_status: Option<String>,
     pub(crate) blocked_note: Option<String>,
     pub(crate) question: Option<String>,
+    pub(crate) question_id: Option<String>,
+    pub(crate) question_kind: Option<String>,
+    pub(crate) last_answer: Option<LastAnswerDto>,
     pub(crate) archived_at: Option<String>,
     pub(crate) outcome: Option<String>,
     pub(crate) updated_at: Option<String>,
@@ -79,10 +84,47 @@ pub(crate) fn list_item(document: &Document) -> DocumentListItemDto {
             .then(|| document.field("accord.note").map(str::to_string))
             .flatten(),
         question: document.field("validation.note").map(str::to_string),
+        question_id: current_question_id(document),
+        question_kind: current_question_kind(document),
+        last_answer: last_answer(document),
         archived_at: document.field("archivedAt").map(str::to_string),
         outcome: document.field("resolution.outcome").map(str::to_string),
         updated_at: document.field("updatedAt").map(str::to_string),
     }
+}
+
+#[derive(Serialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct LastAnswerDto {
+    pub(crate) question_id: String,
+    pub(crate) action: String,
+    pub(crate) note: String,
+    pub(crate) assignee: Option<String>,
+}
+
+fn current_question_id(document: &Document) -> Option<String> {
+    (document.location == DocumentLocation::Board && document.field("state") == Some("validation"))
+        .then(|| document.field("validation.questionId").map(str::to_string))
+        .flatten()
+}
+
+fn current_question_kind(document: &Document) -> Option<String> {
+    (document.location == DocumentLocation::Board && document.field("state") == Some("validation"))
+        .then(|| {
+            document
+                .field("validation.questionKind")
+                .map(str::to_string)
+        })
+        .flatten()
+}
+
+fn last_answer(document: &Document) -> Option<LastAnswerDto> {
+    Some(LastAnswerDto {
+        question_id: document.field("lastAnswer.questionId")?.to_string(),
+        action: document.field("lastAnswer.action")?.to_string(),
+        note: document.field("lastAnswer.note")?.to_string(),
+        assignee: document.field("lastAnswer.assignee").map(str::to_string),
+    })
 }
 
 #[derive(Serialize)]
@@ -106,6 +148,7 @@ pub(crate) struct DocumentDetailDto {
     #[serde(flatten)]
     pub(crate) accord_counts: Option<crate::app::accord::AccordCounts>,
     pub(crate) validation: Option<ValidationDto>,
+    pub(crate) last_answer: Option<LastAnswerDto>,
     pub(crate) resolution: Option<ResolutionDto>,
     pub(crate) decision: Option<DecisionDto>,
 }
@@ -205,6 +248,8 @@ pub(crate) fn summary(
         parent_relationship: relationship.map(ParentRelationship::as_str),
         tags: values(document, "tags"),
         accord_status: accord_status(document).map(str::to_string),
+        question_id: current_question_id(document),
+        question_kind: current_question_kind(document),
     })
 }
 
@@ -262,6 +307,7 @@ pub(crate) fn detail(read: &ReadSnapshot, document: &Document) -> Result<Documen
         accord_counts: (document.doc_type() == "task")
             .then(|| crate::app::accord::counts(&read.events, document.id())),
         validation,
+        last_answer: last_answer(document),
         resolution,
         decision: (document.doc_type() == "decision").then(|| decision(document)),
     })
