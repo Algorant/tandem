@@ -7,11 +7,11 @@ state: "in-progress"
 tags: ["ask"]
 accord:
   status: "claimed"
-  claimedAt: "2026-12-02T01:38:48Z"
-  updatedAt: "2026-12-02T01:38:48Z"
+  claimedAt: "2026-12-02T01:39:17Z"
+  updatedAt: "2026-12-02T01:39:17Z"
 createdAt: "2026-12-02T01:38:39Z"
-updatedAt: "2026-12-02T01:38:48Z"
-assignee: "tandem"
+updatedAt: "2026-12-02T01:39:17Z"
+assignee: "pi:guard-review-answers"
 ---
 
 ## Description
