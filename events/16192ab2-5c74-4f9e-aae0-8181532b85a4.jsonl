@@ -476,3 +476,4 @@
 {"ts":"2026-12-02T01:38:39Z","event":"task.created","id":"task-126","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":476,"data":{"title":"Guard answers against the current Review question"}}
 {"ts":"2026-12-02T01:38:48Z","event":"accord.claimed","id":"task-126","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":477,"data":{}}
 {"ts":"2026-12-02T01:39:17Z","event":"accord.claimed","id":"task-126","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":478,"data":{}}
+{"ts":"2026-12-02T01:40:01Z","event":"accord.resumed","id":"task-126","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":479,"data":{}}
