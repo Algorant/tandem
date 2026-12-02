@@ -3,13 +3,15 @@ id: task-126
 uid: 918af66b-08bd-4adc-b298-1af7806bf62c
 type: task
 title: "Guard answers against the current Review question"
-state: todo
+state: "in-progress"
 tags: ["ask"]
 accord:
-  status: "ready"
-  updatedAt: "2026-12-02T01:38:39Z"
+  status: "claimed"
+  claimedAt: "2026-12-02T01:38:48Z"
+  updatedAt: "2026-12-02T01:38:48Z"
 createdAt: "2026-12-02T01:38:39Z"
-updatedAt: "2026-12-02T01:38:39Z"
+updatedAt: "2026-12-02T01:38:48Z"
+assignee: "tandem"
 ---
 
 ## Description
