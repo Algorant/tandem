@@ -3,7 +3,6 @@ id: task-116
 uid: 1e919897-d6aa-4f49-be4f-f1727e10d57e
 type: task
 title: "Polish the current read-only web view"
-state: "in-progress"
 priority: "high"
 effort: "medium"
 references: ["task-75", "task-115"]
@@ -18,8 +17,12 @@ accord:
   note: "Algorant viaHerdra m1c404fd1: \"who ordered all this stuff to be done? all these polish tasks seem to require at least some sort of scoping by me before you even start\". Stop and park; earlier Herdra launch was not Algorant-scoped authority. No public changes. Retain any local work/branch; close manus. Restart only after Algorant scopes it."
   updatedAt: "2026-11-17T21:52:47Z"
 createdAt: "2026-11-17T21:42:06Z"
-updatedAt: "2026-11-17T21:52:47Z"
+updatedAt: "2026-12-10T16:11:27Z"
 assignee: "pi:web-view-visual-polish"
+archivedAt: "2026-12-10T16:11:27Z"
+resolution:
+  outcome: "canceled"
+  note: "Algorant approved orchestration-audit finding TD-06 (herdra:task-406, stage herdra:task-406-11): cancel this task and remove the parked worktree. Its one unmerged commit acbbd76 is preserved as tag preserved/task-116-web-view-polish."
 ---
 ## PARKED — Algorant scope required
 Herdra m1c404fd1 confirmed this launch was made without Algorant’s own scoping; do not treat the earlier Herdra brief as his scope approval. Algorant: "who ordered all this stuff to be done? all these polish tasks seem to require at least some sort of scoping by me before you even start".
