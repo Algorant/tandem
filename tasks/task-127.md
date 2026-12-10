@@ -4,14 +4,16 @@ uid: 956d9640-453d-4489-922c-e3d373953290
 type: task
 kind: "research"
 title: "Trace why Tandem's barely used fields and commands exist"
-state: todo
+state: "in-progress"
 references: ["herdra:task-406", "herdra:task-406-17"]
 tags: ["docs"]
 accord:
-  status: "ready"
-  updatedAt: "2026-12-10T16:14:48Z"
+  status: "claimed"
+  claimedAt: "2026-12-10T16:15:00Z"
+  updatedAt: "2026-12-10T16:15:00Z"
 createdAt: "2026-12-10T16:14:48Z"
-updatedAt: "2026-12-10T16:14:48Z"
+updatedAt: "2026-12-10T16:15:00Z"
+assignee: "pi:unused-field-origins"
 ---
 
 ## Description
