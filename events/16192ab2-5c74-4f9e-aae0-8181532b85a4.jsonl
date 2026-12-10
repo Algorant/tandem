@@ -484,3 +484,4 @@
 {"ts":"2026-12-10T16:14:48Z","event":"task.created","id":"task-127","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":484,"data":{"title":"Trace why Tandem's barely used fields and commands exist"}}
 {"ts":"2026-12-10T16:15:00Z","event":"accord.claimed","id":"task-127","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":485,"data":{}}
 {"ts":"2026-12-10T16:19:40Z","event":"task.updated","id":"task-127","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":486,"data":{"fields":["body"]}}
+{"ts":"2026-12-10T16:19:44Z","event":"task.completed","id":"task-127","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":487,"data":{}}

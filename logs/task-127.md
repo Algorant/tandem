@@ -4,16 +4,19 @@ uid: 956d9640-453d-4489-922c-e3d373953290
 type: task
 kind: "research"
 title: "Trace why Tandem's barely used fields and commands exist"
-state: "in-progress"
 references: ["herdra:task-406", "herdra:task-406-17"]
 tags: ["docs"]
 accord:
   status: "claimed"
   claimedAt: "2026-12-10T16:15:00Z"
-  updatedAt: "2026-12-10T16:15:00Z"
+  updatedAt: "2026-12-10T16:19:44Z"
 createdAt: "2026-12-10T16:14:48Z"
-updatedAt: "2026-12-10T16:19:40Z"
+updatedAt: "2026-12-10T16:19:44Z"
 assignee: "pi:unused-field-origins"
+archivedAt: "2026-12-10T16:19:44Z"
+resolution:
+  outcome: "completed"
+  note: "Manus Unused field origins [task-127] finished by its starter on the shared checkout /home/algorant/Projects/tandem; no merge, and no commit range is attributed to it."
 ---
 # Why Tandem's barely used fields and commands exist (task-127)
 
