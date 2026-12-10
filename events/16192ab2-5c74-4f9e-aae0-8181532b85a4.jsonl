@@ -481,3 +481,4 @@
 {"ts":"2026-12-02T02:07:32Z","event":"accord.resumed","id":"task-126","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":481,"data":{}}
 {"ts":"2026-12-02T02:10:00Z","event":"task.completed","id":"task-126","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":482,"data":{}}
 {"ts":"2026-12-10T16:11:27Z","event":"task.canceled","id":"task-116","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":483,"data":{"reason":"Algorant approved orchestration-audit finding TD-06 (herdra:task-406, stage herdra:task-406-11): cancel this task and remove the parked worktree. Its one unmerged commit acbbd76 is preserved as tag preserved/task-116-web-view-polish."}}
+{"ts":"2026-12-10T16:14:48Z","event":"task.created","id":"task-127","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":484,"data":{"title":"Trace why Tandem's barely used fields and commands exist"}}
