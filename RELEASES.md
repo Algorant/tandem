@@ -2,6 +2,21 @@
 
 Curated release notes for published Tandem versions. Add one meaningful `## X.Y.Z` section while preparing a release; `just release X.Y.Z` verifies that cargo-dist includes that section in the GitHub Release body. Detailed task, commit, and log history remains in Tandem.
 
+## 0.21.0
+
+Protocol remains 0.5.0; existing boards need no migration. Tandem is now fully on demand: reads and writes work on the board files alone, and `tandem sync` is the one command that commits, fetches and pushes them.
+
+### Added
+
+- Each `review` creates a fresh opaque question identity; `list` and `show` expose it as `questionId`, with `questionKind` for a Look (`review --kind look`).
+- `tandem answer ID --question QID --action reply|decline|accept --note TEXT` answers the exact current Review under the board lock. A missing, stale or already-consumed identity is rejected with `error.code: stale` and no writes. `reply` returns the Task to Working; `decline` archives it canceled/not applied; `accept` completes a delivered Look. The saved `lastAnswer` receipt (`questionId`, `action`, `note`, informational `assignee`) stays readable in `list`, `show` and the answer row, including after archival.
+
+### Changed
+
+- Reads never sync or fetch; writes save the board files and report `pending` until `tandem sync` runs. Commands that create a record (`init`, `add`, `rules add`) still publish it so its ID is final. `list --no-sync` is accepted for compatibility, has no effect, and prints one warning.
+- The TUI has no background sync thread and no reload timer: it re-reads changed files when input arrives, and quitting no longer publishes. An idle TUI does nothing.
+- Git subprocesses are waited on directly instead of polled every 5 ms, and a read-only command parses the board once per process. Reads and writes are milliseconds on ordinary boards.
+
 ## 0.20.0
 
 Protocol remains 0.5.0; existing boards need no migration. Upgrade every client that shares a board: 0.19 and older reject Tasks without acceptance criteria.
