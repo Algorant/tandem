@@ -39,6 +39,9 @@ pub(super) enum WorkflowPrompt {
     Complete {
         id: String,
         title: String,
+        /// Tagged `ask`: Algorant's completion here is his answer, so it
+        /// records him as reviewer.
+        ask: bool,
     },
 }
 
@@ -79,6 +82,7 @@ impl TuiApp {
         };
         let id = doc.id().to_string();
         let title = doc.title().to_string();
+        let ask = doc.values("tags").iter().any(|tag| tag == "ask");
         match action {
             "claim" => {
                 self.workflow_prompt = Some(WorkflowPrompt::Claim {
@@ -107,7 +111,7 @@ impl TuiApp {
                 self.status = "Block accord: type a reason and press Enter; Esc cancels.".into();
             }
             "complete" => {
-                self.workflow_prompt = Some(WorkflowPrompt::Complete { id, title });
+                self.workflow_prompt = Some(WorkflowPrompt::Complete { id, title, ask });
                 self.status = "Confirm completion: Enter archives the task; Esc cancels.".into();
             }
             "resume" => {
@@ -231,9 +235,10 @@ impl TuiApp {
                 let note = note.trim().to_string();
                 self.finish_workflow_transition("block", &id, Some(note), None);
             }
-            WorkflowPrompt::Complete { id, .. } => {
+            WorkflowPrompt::Complete { id, ask, .. } => {
                 let id = id.clone();
-                self.finish_workflow_completion(&id);
+                let ask = *ask;
+                self.finish_workflow_completion(&id, ask);
             }
         }
     }
@@ -276,11 +281,12 @@ impl TuiApp {
         }
     }
 
-    fn finish_workflow_completion(&mut self, id: &str) {
+    fn finish_workflow_completion(&mut self, id: &str, ask: bool) {
         match app::tasks::complete(
             &self.workspace,
             app::tasks::CompleteOptions {
                 id: id.to_string(),
+                reviewer: ask.then(|| "Algorant".to_string()),
                 ..Default::default()
             },
         ) {
