@@ -3,17 +3,20 @@ id: task-128
 uid: 965f4c56-5f69-4247-a05e-e80666a78377
 type: task
 title: "Make Tandem fully on-demand: no polling, git only on sync"
-state: "in-progress"
 priority: "high"
 references: ["herdra:task-431", "herdra:task-431-3"]
 tags: ["config"]
 accord:
   status: "claimed"
   claimedAt: "2026-12-11T18:11:48Z"
-  updatedAt: "2026-12-11T18:15:30Z"
+  updatedAt: "2026-12-11T18:35:02Z"
 createdAt: "2026-12-11T18:11:35Z"
-updatedAt: "2026-12-11T18:21:01Z"
+updatedAt: "2026-12-11T18:35:02Z"
 assignee: "pi:on-demand-tandem"
+archivedAt: "2026-12-11T18:35:02Z"
+resolution:
+  outcome: "completed"
+  note: "Tandem is on demand in four revertible commits on on-demand-tandem: reads read files (no fetch, no freshness window), writes only save the board files, only `tandem sync` runs Git sync work, and the TUI has no background sync thread and no reload timer. Measured with release binaries on a disposable Git board with a bare remote: reads 12 -> 6 ms (a read of a board idle past 60 s 183 -> 6 ms), update 220 -> 8 ms, accord claim 215 -> 7 ms, add 256 -> 91 ms because it still publishes, and a 15 s idle TUI made zero Git calls and no CPU ticks of growth.; merged 117e0bf878e500b5a2f9441bcf3b02239ad33f1b..01f3e39b32c6069e3497af7385bb2d8e780c3923; revert: git -C \"/home/algorant/Projects/tandem\" revert --no-edit 117e0bf878e500b5a2f9441bcf3b02239ad33f1b..01f3e39b32c6069e3497af7385bb2d8e780c3923"
 ---
 
 ## Description
