@@ -12,7 +12,7 @@ accord:
   claimedAt: "2026-12-11T18:11:48Z"
   updatedAt: "2026-12-11T18:15:30Z"
 createdAt: "2026-12-11T18:11:35Z"
-updatedAt: "2026-12-11T18:15:30Z"
+updatedAt: "2026-12-11T18:21:01Z"
 assignee: "pi:on-demand-tandem"
 ---
 
@@ -42,3 +42,6 @@ Measured on prototypes: reads 0.81 s → 0.04 s, writes ~0.4 s → under 0.12 s,
 - Hold: do not release or install the new tandem until the owner-sync rule has landed in .pi (Herdra confirms).
 - Evidence reported to Herdra (t423).
 
+## Release note (updated)
+
+Release hold lifted (Herdra, m8ca8b03): the .pi owner-sync rule landed (b401fddc + 6a791f56) and Herdra's sync-after-writes is on herdra main (6cb4db91). Once T1-T4 are verified: release and install the new tandem as usual (normal just release flow), then report the version and measured read/write timings to Herdra.
