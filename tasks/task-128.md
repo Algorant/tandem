@@ -3,15 +3,17 @@ id: task-128
 uid: 965f4c56-5f69-4247-a05e-e80666a78377
 type: task
 title: "Make Tandem fully on-demand: no polling, git only on sync"
-state: todo
+state: "in-progress"
 priority: "high"
 references: ["herdra:task-431", "herdra:task-431-3"]
 tags: ["config"]
 accord:
-  status: "ready"
-  updatedAt: "2026-12-11T18:11:35Z"
+  status: "claimed"
+  claimedAt: "2026-12-11T18:11:48Z"
+  updatedAt: "2026-12-11T18:11:48Z"
 createdAt: "2026-12-11T18:11:35Z"
-updatedAt: "2026-12-11T18:11:35Z"
+updatedAt: "2026-12-11T18:11:48Z"
+assignee: "pi:on-demand-tandem"
 ---
 
 ## Description
