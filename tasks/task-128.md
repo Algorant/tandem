@@ -1,0 +1,42 @@
+---
+id: task-128
+uid: 965f4c56-5f69-4247-a05e-e80666a78377
+type: task
+title: "Make Tandem fully on-demand: no polling, git only on sync"
+state: todo
+priority: "high"
+references: ["herdra:task-431", "herdra:task-431-3"]
+tags: ["config"]
+accord:
+  status: "ready"
+  updatedAt: "2026-12-11T18:11:35Z"
+createdAt: "2026-12-11T18:11:35Z"
+updatedAt: "2026-12-11T18:11:35Z"
+---
+
+## Description
+
+
+## Description
+
+Execution task for herdra:task-431, stage herdra:task-431-3. Algorant picked option A: "Tandem fully on demand, one machine, no polling, no watcher, static files read on demand."
+
+Goal: Tandem reads open files directly; command writes save board files only. Git runs only on `tandem sync`. The Herdr app needs no background board refresh.
+
+## Plan
+
+Four commits, each revertible, from the measured prototypes (~/Projects/herdra branch htt-lag-fix-prototypes, research/htt-lag-rca/diffs/: tandem-p4-blocking-wait.diff, tandem-p5a-single-parse.diff, tandem-p9-on-demand.diff; report http://100.73.139.88:8228/p/WfCMntMji4o):
+
+- **T1** — wait on git instead of the 5 ms sleep/poll loop around git calls (p4).
+- **T2** — parse the board once per process (p5a).
+- **T3** — reads never sync: remove refresh_for_read; writes save files only, except `tandem add` keeps its sync so new ids are final (p9).
+- **T4** — TUI with no background sync thread and no 250 ms timer; it re-reads changed files on input; quitting no longer publishes.
+
+Measured on prototypes: reads 0.81 s → 0.04 s, writes ~0.4 s → under 0.12 s, idle TUI does nothing.
+
+## Constraints
+
+- Tests tied to the removed timers/background sync go with the code.
+- Hold: do not release or install the new tandem until the owner-sync rule has landed in .pi (Herdra confirms).
+- Evidence reported to Herdra (t423).
+
