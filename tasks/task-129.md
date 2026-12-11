@@ -3,14 +3,16 @@ id: task-129
 uid: d1d88d1f-d711-46de-8903-f4b9fa57ff4c
 type: task
 title: "Refuse closing an ask without a reviewer"
-state: todo
+state: "in-progress"
 references: ["herdra:task-435", "herdra:task-435-1"]
 tags: ["protocol"]
 accord:
-  status: "ready"
-  updatedAt: "2026-12-11T20:05:29Z"
+  status: "claimed"
+  claimedAt: "2026-12-11T20:05:38Z"
+  updatedAt: "2026-12-11T20:05:38Z"
 createdAt: "2026-12-11T20:05:29Z"
-updatedAt: "2026-12-11T20:05:29Z"
+updatedAt: "2026-12-11T20:05:38Z"
+assignee: "pi:ask-needs-reviewer"
 ---
 
 ## Description

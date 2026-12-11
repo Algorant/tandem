@@ -491,3 +491,4 @@
 {"ts":"2026-12-11T18:21:01Z","event":"task.updated","id":"task-128","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":491,"data":{"fields":["body"]}}
 {"ts":"2026-12-11T18:35:02Z","event":"task.completed","id":"task-128","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":492,"data":{}}
 {"ts":"2026-12-11T20:05:29Z","event":"task.created","id":"task-129","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":493,"data":{"title":"Refuse closing an ask without a reviewer"}}
+{"ts":"2026-12-11T20:05:38Z","event":"accord.claimed","id":"task-129","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":494,"data":{}}
