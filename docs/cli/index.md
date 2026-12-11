@@ -18,7 +18,7 @@ The `tandem` command finds the nearest workspace from the current directory. Run
 | `accord rework ID --note TEXT` · `accord block ID --note TEXT` · `accord resume ID` · `accord release ID --note TEXT` · `accord fail ID --note TEXT` | Manage an Accord. |
 | `review ID --note TEXT [--criterion TEXT] [--kind look]` | Request human validation; an optional criterion must match an acceptance criterion. Each Review gets a fresh question identity. |
 | `answer ID --question QID --action reply|decline|accept --note TEXT --json` | Answer the exact current Review under the board lock; reply returns to Working, decline archives canceled/not applied, and accept is Look-only. Success data is the changed list row with a durable `lastAnswer` receipt. |
-| `complete ID` · `cancel ID --note TEXT` | Accept delivered work into Logs or cancel a Task. |
+| `complete ID [--reviewer NAME]` · `cancel ID --note TEXT [--reviewer NAME]` | Accept delivered work into Logs or cancel a Task. A Task tagged `ask` is refused unless `--reviewer` is given: an ask closes only by Algorant's answer, so deliver it instead (`tandem accord deliver`). |
 | `link add\|remove ID TYPE TARGET` | Manage typed Task links. |
 | `sync` · `sync status` · `sync resolve ID --keep local\|remote\|edited` | Synchronize and inspect or resolve board changes. |
 | `migrate [--dry-run]` | Convert a supported older board to the current protocol. |

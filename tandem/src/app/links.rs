@@ -361,7 +361,7 @@ mod tests {
             )
             .unwrap();
         } else {
-            tasks::cancel(project, id, "not needed").unwrap();
+            tasks::cancel(project, id, "not needed", None).unwrap();
         }
     }
 

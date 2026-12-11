@@ -852,7 +852,7 @@ fn link(args: LinkArgs, json: bool) -> Result<super::StartupRequest, CliError> {
 
 fn cancel(args: CancelArgs, json: bool) -> Result<super::StartupRequest, CliError> {
     let (project, id) = open_write_for(&args.id)?;
-    let outcome = app::tasks::cancel(&project, &id, &args.note)?;
+    let outcome = app::tasks::cancel(&project, &id, &args.note, args.reviewer)?;
     let report = save(&project);
     let id = report.renamed(&outcome.id);
     if json {

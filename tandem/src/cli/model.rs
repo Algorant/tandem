@@ -362,6 +362,8 @@ pub(crate) struct LinkEditArgs {
 #[derive(Debug, Args)]
 pub(crate) struct CancelArgs {
     pub(crate) id: String,
+    #[arg(long)]
+    pub(crate) reviewer: Option<String>,
     #[arg(long, allow_hyphen_values = true)]
     pub(crate) note: String,
 }

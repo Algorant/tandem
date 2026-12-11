@@ -154,6 +154,7 @@ pub(crate) fn answer(
                 workspace,
                 doc.id(),
                 note,
+                Some(actor.to_string()),
                 Some(receipt.clone()),
                 true,
             )?;

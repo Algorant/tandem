@@ -913,6 +913,19 @@ pub(crate) fn display_change_value(value: &str) -> String {
     }
 }
 
+const ASK_REQUIRES_REVIEWER: &str =
+    "an ask closes only by Algorant's answer: deliver it instead (tandem accord deliver)";
+
+/// An `ask` closes only on a human's answer, so complete and cancel need a
+/// nonblank reviewer for a task tagged `ask`.
+fn require_reviewer_for_ask(doc: &Document, reviewer: Option<&str>) -> Result<(), Error> {
+    let is_ask = doc.values("tags").iter().any(|tag| tag == "ask");
+    if is_ask && reviewer.is_none_or(|value| value.trim().is_empty()) {
+        return Err(Error::user(ASK_REQUIRES_REVIEWER));
+    }
+    Ok(())
+}
+
 pub(crate) fn complete(
     workspace: &TandemProject,
     options: CompleteOptions,
@@ -943,6 +956,7 @@ pub(crate) fn complete_with_lock(
             doc.doc_type()
         )));
     }
+    require_reviewer_for_ask(&doc, options.reviewer.as_deref())?;
     validate_task_document_against_hierarchy(workspace, &doc, &hierarchy)?;
     let active_descendants = active_task_descendant_ids(&hierarchy, doc.id());
     if !active_descendants.is_empty() {
@@ -1075,14 +1089,16 @@ pub(crate) fn cancel(
     workspace: &TandemProject,
     id: &str,
     reason: &str,
+    reviewer: Option<String>,
 ) -> Result<CancelOutcome, Error> {
-    cancel_with_lock(workspace, id, reason, None, false)
+    cancel_with_lock(workspace, id, reason, reviewer, None, false)
 }
 
 pub(crate) fn cancel_with_lock(
     workspace: &TandemProject,
     id: &str,
     reason: &str,
+    reviewer: Option<String>,
     review_answer: Option<crate::app::dto::LastAnswerDto>,
     lock_held: bool,
 ) -> Result<CancelOutcome, Error> {
@@ -1106,6 +1122,7 @@ pub(crate) fn cancel_with_lock(
             doc.doc_type()
         )));
     }
+    require_reviewer_for_ask(&doc, reviewer.as_deref())?;
     validate_task_document_against_hierarchy(workspace, &doc, &hierarchy)?;
 
     let active_descendants = active_task_descendant_ids(&hierarchy, doc.id());
@@ -1152,7 +1169,7 @@ pub(crate) fn cancel_with_lock(
         &ResolutionRecord {
             outcome: Some(RESOLUTION_OUTCOME_CANCELED.to_string()),
             note: Some(reason.clone()),
-            ..ResolutionRecord::default()
+            reviewer: reviewer.filter(|value| !value.trim().is_empty()),
         },
     )?;
     project::write::preflight_archive_board_document(workspace, &doc.path, &signature)?;
