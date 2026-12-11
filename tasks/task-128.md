@@ -10,9 +10,9 @@ tags: ["config"]
 accord:
   status: "claimed"
   claimedAt: "2026-12-11T18:11:48Z"
-  updatedAt: "2026-12-11T18:11:48Z"
+  updatedAt: "2026-12-11T18:15:30Z"
 createdAt: "2026-12-11T18:11:35Z"
-updatedAt: "2026-12-11T18:11:48Z"
+updatedAt: "2026-12-11T18:15:30Z"
 assignee: "pi:on-demand-tandem"
 ---
 
