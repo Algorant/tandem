@@ -196,7 +196,7 @@ pub(crate) struct ListArgs {
     pub(crate) linked_to: Option<String>,
     #[arg(long)]
     pub(crate) limit: Option<usize>,
-    /// Skip the board refresh and read local files only: no Git, no network
+    /// Accepted and ignored: reads never sync, so there is no refresh to skip
     #[arg(long)]
     pub(crate) no_sync: bool,
 }

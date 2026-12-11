@@ -98,17 +98,8 @@ pub(crate) fn run_tui(workspace: TandemProject, seed_paths: Vec<PathBuf>) -> Res
             app.workspace_feedback = Some(message);
         }
     }
-    let mut background = crate::app::background_sync::BackgroundSync::start(
-        &app.workspace,
-        app.workspace_alias.clone(),
-    );
-    let result =
-        TerminalSession::enter().and_then(|mut session| app.run(&mut session, &mut background));
+    let result = TerminalSession::enter().and_then(|mut session| app.run(&mut session));
     app.finish_workspace_summaries();
-    app.finish_retiring_syncs();
-    if let Some(note) = background.finish() {
-        eprintln!("{note}");
-    }
     result
 }
 
@@ -290,8 +281,6 @@ struct TuiApp {
     decisions_view: DecisionsState,
     hits: Vec<HitRegion>,
     reload_fingerprint: ReloadFingerprint,
-    last_reload_check: Instant,
-    retiring_syncs: Vec<(String, std::thread::JoinHandle<Option<String>>)>,
 }
 
 impl TuiApp {
@@ -357,8 +346,6 @@ impl TuiApp {
             decisions_view: DecisionsState::default(),
             hits: Vec::new(),
             reload_fingerprint: ReloadFingerprint::default(),
-            last_reload_check: Instant::now(),
-            retiring_syncs: Vec::new(),
             help_scroll: 0,
             help_section: 0,
             board_picker: None,
@@ -375,103 +362,46 @@ impl TuiApp {
         Ok(app)
     }
 
-    fn run(
-        &mut self,
-        session: &mut TerminalSession,
-        background: &mut crate::app::background_sync::BackgroundSync,
-    ) -> Result<(), CliError> {
-        let mut retiring: Vec<(String, std::thread::JoinHandle<Option<String>>)> = Vec::new();
-        let mut active_root = self.workspace.root.clone();
-        let mut active_alias = self.workspace_alias.clone();
-        let run_result = (|| -> Result<(), CliError> {
-            let mut redraw = true;
-            loop {
-                if let Some(note) = background.take_note() {
-                    self.status = note;
-                    redraw = true;
-                }
-                let mut remaining = Vec::new();
-                for (alias, job) in retiring.drain(..) {
-                    if job.is_finished() {
-                        match job.join() {
-                            Ok(Some(note)) => {
-                                self.status = note;
-                                redraw = true;
-                            }
-                            Ok(None) => {}
-                            Err(_) => {
-                                self.status =
-                                    format!("Workspace `{alias}` retiring sync worker panicked");
-                                redraw = true;
-                            }
-                        }
-                    } else {
-                        remaining.push((alias, job));
-                    }
-                }
-                retiring = remaining;
-                redraw |= self.poll_workspace_summaries();
-                if self.workspace_picker.is_some()
-                    && self
-                        .workspace_summary_last_refresh
-                        .is_none_or(|last| last.elapsed() >= Duration::from_secs(5))
-                {
-                    self.refresh_workspace_summaries();
-                }
-                redraw |= self.reload_if_changed();
-                redraw |= self.expire_transient_status();
-                if redraw {
-                    session.draw_synchronized(|terminal| {
-                        terminal.draw(|frame| self.draw(frame)).map(|_| ())
-                    })?;
-                    redraw = false;
-                }
-                if event::poll(self.next_wake_timeout())? {
-                    redraw = true;
-                    match event::read()? {
-                        Event::Key(key) => match self.handle_key(key)? {
-                            KeyAction::Continue => {}
-                            KeyAction::Quit => break,
-                            KeyAction::OpenEditor => self.open_selected_item_in_editor(session)?,
-                        },
-                        Event::Mouse(mouse) => match self.handle_mouse(mouse) {
-                            KeyAction::Continue => {}
-                            KeyAction::Quit => break,
-                            KeyAction::OpenEditor => self.open_selected_item_in_editor(session)?,
-                        },
-                        Event::Resize(_, _) => {}
-                        _ => {}
-                    }
-                    if self.workspace.root != active_root {
-                        let next = crate::app::background_sync::BackgroundSync::start(
-                            &self.workspace,
-                            self.workspace_alias.clone(),
-                        );
-                        let old = std::mem::replace(background, next);
-                        retiring.push((active_alias, old.retire()));
-                        active_root = self.workspace.root.clone();
-                        active_alias = self.workspace_alias.clone();
-                        redraw = true;
-                    }
-                }
+    fn run(&mut self, session: &mut TerminalSession) -> Result<(), CliError> {
+        let mut redraw = true;
+        loop {
+            redraw |= self.poll_workspace_summaries();
+            if self.workspace_picker.is_some()
+                && self
+                    .workspace_summary_last_refresh
+                    .is_none_or(|last| last.elapsed() >= Duration::from_secs(5))
+            {
+                self.refresh_workspace_summaries();
             }
-            Ok(())
-        })();
-        self.retiring_syncs.extend(retiring);
-        run_result
-    }
-
-    fn finish_retiring_syncs(&mut self) {
-        for (alias, job) in self.retiring_syncs.drain(..) {
-            match job.join() {
-                Ok(Some(note)) => {
-                    self.status = note.clone();
-                    eprintln!("{note}");
+            redraw |= self.expire_transient_status();
+            if redraw {
+                session.draw_synchronized(|terminal| {
+                    terminal.draw(|frame| self.draw(frame)).map(|_| ())
+                })?;
+                redraw = false;
+            }
+            if event::poll(self.next_wake_timeout())? {
+                redraw = true;
+                // The board is read on demand: look at the files when the user
+                // acts, not on a timer.
+                self.reload_if_changed();
+                match event::read()? {
+                    Event::Key(key) => match self.handle_key(key)? {
+                        KeyAction::Continue => {}
+                        KeyAction::Quit => break,
+                        KeyAction::OpenEditor => self.open_selected_item_in_editor(session)?,
+                    },
+                    Event::Mouse(mouse) => match self.handle_mouse(mouse) {
+                        KeyAction::Continue => {}
+                        KeyAction::Quit => break,
+                        KeyAction::OpenEditor => self.open_selected_item_in_editor(session)?,
+                    },
+                    Event::Resize(_, _) => {}
+                    _ => {}
                 }
-                Ok(None) => {}
-                Err(_) => eprintln!("Workspace `{alias}` retiring sync worker panicked"),
             }
         }
+        Ok(())
     }
 
     fn draw(&mut self, frame: &mut Frame<'_>) {
@@ -3072,8 +3002,6 @@ tone = "success"
             decisions_view: DecisionsState::default(),
             hits: Vec::new(),
             reload_fingerprint: ReloadFingerprint::default(),
-            last_reload_check: Instant::now(),
-            retiring_syncs: Vec::new(),
         }
     }
 
@@ -3381,12 +3309,10 @@ tone = "success"
     }
 
     #[test]
-    fn idle_schedule_waits_for_reload_or_status_deadline_without_redraw() {
+    fn idle_schedule_waits_only_for_a_status_deadline_without_redraw() {
         let mut app = keyboard_test_app();
-        app.last_reload_check = Instant::now() - Duration::from_millis(100);
-        let reload_wait = app.next_wake_timeout();
-        assert!(reload_wait > Duration::from_millis(100));
-        assert!(reload_wait <= Duration::from_millis(150));
+        // No reload timer: an idle TUI sleeps until the hour is up.
+        assert_eq!(app.next_wake_timeout(), Duration::from_secs(3600));
 
         app.status = "Transient".to_string();
         app.observed_status = app.status.clone();
@@ -4515,7 +4441,6 @@ tone = "success"
         write_task_doc(&workspace, "task-1", "Task one", "todo");
 
         let mut app = TuiApp::load(workspace.clone()).unwrap();
-        app.last_reload_check = Instant::now() - Duration::from_secs(1);
         write_task_doc(&workspace, "task-2", "Task two", "review");
 
         assert!(app.reload_if_changed());
@@ -4550,7 +4475,6 @@ tone = "success"
             1
         );
 
-        app.last_reload_check = Instant::now() - Duration::from_secs(1);
         fs::write(
             workspace.decisions_dir().join("decision-1.md"),
             "---\nid: decision-1\ntype: decision\ntitle: Updated decision\nstatus: proposed\n---\n\nKeep the updated choice.\n",
@@ -5586,13 +5510,11 @@ disabled = ["papercut"]
         assert_eq!(app.selected_doc().map(Document::id), Some("task-11"));
 
         // An external edit to a different record must not move the selection.
-        app.last_reload_check = Instant::now() - Duration::from_secs(1);
         write_papercut(&workspace, "task-10", "First papercut edited", "Body");
         assert!(app.reload_if_changed());
         assert_eq!(app.selected_doc().map(Document::id), Some("task-11"));
 
         // Losing the kind moves the record to STANDARD; the selection follows it.
-        app.last_reload_check = Instant::now() - Duration::from_secs(1);
         write_task_doc(&workspace, "task-11", "Second no longer papercut", "todo");
         assert!(app.reload_if_changed());
         assert_eq!(app.selected_board_view(), Some(BoardView::All));

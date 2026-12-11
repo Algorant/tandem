@@ -115,7 +115,7 @@ fn exact_acceptance_criterion_enters_validation_without_touching_source_git() {
     let envelope = json(&review);
     assert_eq!(envelope["ok"], true);
     assert_eq!(envelope["data"]["state"], "validation");
-    assert_eq!(envelope["data"]["sync"]["status"], "local-only");
+    assert_eq!(envelope["data"]["sync"]["status"], "pending");
 
     let shown = json(&run(&root, &["show", "task-1", "--json"]));
     assert_eq!(shown["data"]["state"], "validation");

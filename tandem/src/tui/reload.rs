@@ -2,8 +2,6 @@
 
 use super::*;
 
-const RELOAD_CHECK_INTERVAL: Duration = Duration::from_millis(250);
-
 #[derive(Debug, Clone, Default)]
 pub(super) struct ReloadOutcome {
     pub(super) warning_count: usize,
@@ -202,7 +200,6 @@ impl TuiApp {
             load_note
         );
         self.reload_fingerprint = collect_reload_fingerprint(&self.workspace);
-        self.last_reload_check = Instant::now();
         outcome
     }
 
@@ -281,11 +278,12 @@ impl TuiApp {
             || self.show_help
     }
 
+    /// Reads the board again when its files changed since the last read, which
+    /// the event loop calls when the user acts.
     pub(super) fn reload_if_changed(&mut self) -> bool {
-        if self.input_overlay_active() || self.last_reload_check.elapsed() < RELOAD_CHECK_INTERVAL {
+        if self.input_overlay_active() {
             return false;
         }
-        self.last_reload_check = Instant::now();
         let current = collect_reload_fingerprint(&self.workspace);
         if self.reload_fingerprint.is_empty() {
             self.reload_fingerprint = current;
@@ -299,15 +297,17 @@ impl TuiApp {
         false
     }
 
+    /// There is no reload timer: the loop blocks until the user acts, a summary
+    /// job finishes, or a transient status expires. An open workspace chooser
+    /// keeps its summaries fresh.
     pub(super) fn next_wake_timeout(&self) -> Duration {
-        let reload_timeout = if self.input_overlay_active() {
-            RELOAD_CHECK_INTERVAL
-        } else {
-            RELOAD_CHECK_INTERVAL.saturating_sub(self.last_reload_check.elapsed())
-        };
+        if self.workspace_summary_job.is_some() {
+            return Duration::from_millis(50);
+        }
+        if self.workspace_picker.is_some() {
+            return Duration::from_secs(1);
+        }
         self.transient_status_timeout()
-            .map_or(reload_timeout, |status_timeout| {
-                reload_timeout.min(status_timeout)
-            })
+            .unwrap_or(Duration::from_secs(3600))
     }
 }

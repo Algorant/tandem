@@ -11,7 +11,7 @@ The `tandem` command finds the nearest workspace from the current directory. Run
 | `add task TITLE [--acceptance TEXT] [--claim NAME]` | Create a Task; repeat optional `--acceptance` for criteria. `--claim` creates it directly in-progress and claimed. |
 | `add decision TITLE` | Record a durable decision. |
 | `show ID` · `assignment ID` | Read a record or a Task's delegation details. |
-| `list [--no-sync]` · `search QUERY` | Find Board items; use `--scope archived` for Logs. `--no-sync` skips the board refresh, so display callers can poll without Git work. |
+| `list [--no-sync]` · `search QUERY` | Find Board items; use `--scope archived` for Logs. Reads never sync; `--no-sync` is accepted for compatibility, has no effect, and prints one warning. |
 | `update ID` | Change supported metadata or a record body. Does not change Task state or Accord status. |
 | `accord claim ID --assignee NAME` | Claim work. |
 | `accord deliver ID --summary TEXT --evidence TEXT` | Record the result and evidence. Repeat `--evidence` as needed. |
@@ -42,6 +42,8 @@ With `--json`, commands return an envelope such as:
 {"ok":true,"data":{},"warnings":[]}
 ```
 
-`list --json` items carry `id`, `type`, `kind`, `title`, `location`, `state`, `priority`, `effort`, `assignee`, `parentId`, `tags`, `accordStatus`, `blockedNote`, `question`, `archivedAt`, `outcome` and `updatedAt`. The four new fields are `null` when absent; `blockedNote` is populated only for a blocked Accord. With `--no-sync` the command reads local files only: no Git, no network, and possibly a board another client has not refreshed yet.
+`list --json` items carry `id`, `type`, `kind`, `title`, `location`, `state`, `priority`, `effort`, `assignee`, `parentId`, `tags`, `accordStatus`, `blockedNote`, `question`, `archivedAt`, `outcome` and `updatedAt`. The four new fields are `null` when absent; `blockedNote` is populated only for a blocked Accord. `--no-sync` is accepted and ignored: reads never sync or fetch, so the flag changes nothing and the command prints one warning saying so.
+
+Reads and writes never run Git sync work. A mutation saves the board files, and `tandem sync` is the one command that commits, fetches and pushes them; a command that creates a record (`init`, `add`, `rules add`) publishes it so its ID is final. Until then a mutation reports `pending`.
 
 JSON errors instead return `ok: false` and an `error` object (no `data` or `warnings`): `{"ok":false,"error":{"code":"...","message":"...","details":{}}}`. Human-readable output is the default. For a Task workflow, see the [Quickstart](/quick-start/).

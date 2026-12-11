@@ -48,7 +48,7 @@ Created task
 ID: task-1
 Title: Add a greeting
 Sync: saved locally (no Git remote to sync with)
-Accord task-1: claimed (record written; saved locally (no Git remote to sync with))
+Accord task-1: claimed (record written; saved locally; pending sync (run `tandem sync`))
 ```
 
 Add the greeting to `README.md`, then record the result and check:
@@ -61,11 +61,11 @@ tandem list --scope archived
 ```
 
 ```text
-Accord task-1: delivered (record written; saved locally (no Git remote to sync with))
-Completed task-1 (record written; saved locally (no Git remote to sync with))
+Accord task-1: delivered (record written; saved locally; pending sync (run `tandem sync`))
+Completed task-1 (record written; saved locally; pending sync (run `tandem sync`))
 task-1	Add a greeting
 ```
 
-This is output from a fresh Git repository without a remote; a configured remote can show a different sync message. `complete` archives the delivered Task in Logs. Use `tandem show task-1` or `tandem search greeting --scope archived` to read it later.
+This is output from a fresh Git repository without a remote; a configured remote can show a different sync message. `add` publishes the new Task, while the Accord and completion writes only save the board until `tandem sync` commits, fetches and pushes it. `complete` archives the delivered Task in Logs. Use `tandem show task-1` or `tandem search greeting --scope archived` to read it later.
 
 See [Concepts](/concepts/) for board storage and sync, or [Agents](/agents/) to give an agent project-specific instructions.

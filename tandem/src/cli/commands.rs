@@ -4,8 +4,27 @@ use crate::project::sync::{self, Mode, Outcome, Report, Upgraded};
 use crate::project::TandemProject;
 use crate::{app, CliError};
 
-/// How long a read trusts the local board before refreshing from the remote.
-const READ_FRESHNESS: std::time::Duration = std::time::Duration::from_secs(60);
+/// Publishes a mutation that created a record, so its ID is final.
+fn publish(project: &TandemProject) -> Report {
+    sync::sync(project, Mode::Publish).unwrap_or_else(|error| Report::pending(error.message))
+}
+
+/// Reports a saved change. Nothing is committed, fetched or pushed here;
+/// `tandem sync` is the one way to publish and receive board changes.
+fn save(project: &TandemProject) -> Report {
+    if project.git().is_none() {
+        return Report::not_git();
+    }
+    Report::pending("run `tandem sync`".to_string())
+}
+
+fn open_read() -> Result<(TandemProject, Vec<String>), CliError> {
+    let project = app::project::open()?;
+    crate::project::cache_reads();
+    let mut warnings: Vec<String> = app::project::historical(&project).into_iter().collect();
+    warnings.extend(project.held_edit_warnings());
+    Ok((project, warnings))
+}
 
 fn sync_json(report: &Report) -> serde_json::Value {
     let (status, message) = match &report.outcome {
@@ -48,44 +67,6 @@ fn sync_text(report: &Report) -> String {
         text.push_str(&format!("\n  held: {}: {}", held.path, held.reason));
     }
     text
-}
-
-/// Publishes a mutation. A sync failure never undoes the saved change.
-fn publish(project: &TandemProject) -> Report {
-    sync::sync(project, Mode::Publish).unwrap_or_else(|error| Report::pending(error.message))
-}
-
-/// Refreshes the board before a read when it may be stale. Returns warnings.
-fn refresh_for_read(project: &TandemProject) -> Vec<String> {
-    if let Some(message) = app::project::historical(project) {
-        return vec![message];
-    }
-    if !sync::is_stale(project, READ_FRESHNESS) {
-        return Vec::new();
-    }
-    match sync::sync(project, Mode::Refresh) {
-        Ok(report) => match report.outcome {
-            Outcome::Pending(reason) => {
-                vec![format!("the board may be out of date: {reason}")]
-            }
-            _ => Vec::new(),
-        },
-        Err(error) => vec![format!("the board may be out of date: {}", error.message)],
-    }
-}
-
-fn open_read() -> Result<(TandemProject, Vec<String>), CliError> {
-    let project = app::project::open()?;
-    let mut warnings = refresh_for_read(&project);
-    warnings.extend(project.held_edit_warnings());
-    Ok((project, warnings))
-}
-
-/// Opens the board without refreshing it, for display callers that poll often.
-fn open_read_local() -> Result<(TandemProject, Vec<String>), CliError> {
-    let project = app::project::open()?;
-    let warnings = project.held_edit_warnings();
-    Ok((project, warnings))
 }
 
 fn print_warnings(warnings: &[String]) {
@@ -315,11 +296,13 @@ fn validate_kind_filter(kind: Option<&str>) -> Result<(), CliError> {
 }
 
 fn list(args: ListArgs, json: bool) -> Result<super::StartupRequest, CliError> {
-    let (project, warnings) = if args.no_sync {
-        open_read_local()?
-    } else {
-        open_read()?
-    };
+    if args.no_sync {
+        // Reads never sync; the flag stays accepted so existing callers keep working.
+        print_warnings(&[
+            "reads never sync, so --no-sync has no effect; it can be removed".to_string(),
+        ]);
+    }
+    let (project, warnings) = open_read()?;
     let docs = app::queries::documents_for_scope(
         &project,
         match args.scope {
@@ -520,7 +503,7 @@ fn update(mut args: UpdateArgs, json: bool) -> Result<super::StartupRequest, Cli
                     ..Default::default()
                 },
             )?;
-            let report = publish(&project);
+            let report = save(&project);
             print_update_outcome(
                 json,
                 &report.renamed(&outcome.id),
@@ -546,7 +529,7 @@ fn update(mut args: UpdateArgs, json: bool) -> Result<super::StartupRequest, Cli
                     clear: args.clear,
                 },
             )?;
-            let report = publish(&project);
+            let report = save(&project);
             print_update_outcome(
                 json,
                 &report.renamed(&outcome.id),
@@ -723,7 +706,7 @@ fn accord(args: AccordArgs, json: bool) -> Result<super::StartupRequest, CliErro
         action,
         app::accord::AccordOptions { id, ..options },
     )?;
-    let report = publish(&project);
+    let report = save(&project);
     let id = report.renamed(&outcome.id);
     if json {
         println!(
@@ -754,7 +737,7 @@ fn review(args: ReviewArgs, json: bool) -> Result<super::StartupRequest, CliErro
             ..Default::default()
         },
     )?;
-    let report = publish(&project);
+    let report = save(&project);
     let id = report.renamed(&outcome.id);
     if json {
         println!(
@@ -780,7 +763,7 @@ fn answer(args: AnswerArgs, json: bool) -> Result<super::StartupRequest, CliErro
         &args.note,
         "cli",
     )?;
-    let report = publish(&project);
+    let report = save(&project);
     let final_id = report.renamed(&outcome.row.id);
     let mut row = outcome.row;
     row.id = final_id.clone();
@@ -818,7 +801,7 @@ fn complete(args: CompleteArgs, json: bool) -> Result<super::StartupRequest, Cli
             fixed_by,
         },
     )?;
-    let report = publish(&project);
+    let report = save(&project);
     let id = report.renamed(&outcome.id);
     if json {
         println!(
@@ -846,7 +829,7 @@ fn link(args: LinkArgs, json: bool) -> Result<super::StartupRequest, CliError> {
     } else {
         app::links::remove(&project, &id, &edit.link_type, &target)?
     };
-    let report = publish(&project);
+    let report = save(&project);
     let id = report.renamed(&outcome.id);
     let target = report.renamed(&outcome.target);
     if json {
@@ -870,7 +853,7 @@ fn link(args: LinkArgs, json: bool) -> Result<super::StartupRequest, CliError> {
 fn cancel(args: CancelArgs, json: bool) -> Result<super::StartupRequest, CliError> {
     let (project, id) = open_write_for(&args.id)?;
     let outcome = app::tasks::cancel(&project, &id, &args.note)?;
-    let report = publish(&project);
+    let report = save(&project);
     let id = report.renamed(&outcome.id);
     if json {
         println!(
@@ -910,7 +893,7 @@ fn rules(args: RulesArgs, json: bool) -> Result<super::StartupRequest, CliError>
         let enabled = matches!(args.command, RulesCommand::Enable { .. });
         let project = app::project::open_for_write()?;
         let outcome = app::rules::set_enabled(&project, id, enabled)?;
-        let report = publish(&project);
+        let report = save(&project);
         let id = report.renamed(&outcome.rule_id);
         if json {
             println!(
@@ -965,7 +948,11 @@ fn rules(args: RulesArgs, json: bool) -> Result<super::StartupRequest, CliError>
             (project, o.rule_id, "Deleted", false)
         }
     };
-    let report = publish(&project);
+    let report = if resolve_added_id {
+        publish(&project)
+    } else {
+        save(&project)
+    };
     let mut warnings = Vec::new();
     let provisional_or_renamed_id = report.renamed(&rule_id);
     let rule_id = if resolve_added_id && matches!(&report.outcome, Outcome::Synced) {

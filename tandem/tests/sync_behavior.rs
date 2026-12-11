@@ -427,6 +427,8 @@ fn compatible_edits_to_one_record_combine() {
         &["update", "task-1", "--priority", "high", "--tag", "beta"],
     );
     ok(&a, &["sync"]);
+    ok(&b, &["sync"]);
+    ok(&a, &["sync"]);
     for repo in [&a, &b] {
         let shown = ok(repo, &["show", "task-1"]);
         assert_eq!(shown["data"]["title"], "Renamed on A");
@@ -442,12 +444,16 @@ fn contradictory_edits_stop_only_that_record_until_resolved() {
     add_task(&a, "Other");
     ok(&b, &["sync"]);
     ok(&a, &["update", "task-1", "--title", "Title from A"]);
+    ok(&a, &["sync"]);
     let result = ok(&b, &["update", "task-1", "--title", "Title from B"]);
     assert_eq!(result["data"]["sync"]["status"], "pending");
-    assert_eq!(result["data"]["sync"]["conflicts"][0]["id"], "task-1");
+    // The write only saves; the next sync finds the contradiction.
+    let synced = ok(&b, &["sync"]);
+    assert_eq!(synced["data"]["sync"]["conflicts"][0]["id"], "task-1");
     // The board shows the shared version; unrelated work still syncs.
     assert_eq!(title(&b, "task-1"), "Title from A");
     ok(&b, &["update", "task-2", "--title", "Other from B"]);
+    ok(&b, &["sync"]);
     ok(&a, &["sync"]);
     assert_eq!(title(&a, "task-2"), "Other from B");
     let status = ok(&b, &["sync", "status"]);
@@ -470,7 +476,9 @@ fn completing_on_one_machine_while_editing_on_another_asks() {
     add_task(&a, "Finish me");
     ok(&b, &["sync"]);
     ok(&a, &["cancel", "task-1", "--note", "not needed"]);
-    let edited = ok(&b, &["update", "task-1", "--title", "Still editing"]);
+    ok(&a, &["sync"]);
+    ok(&b, &["update", "task-1", "--title", "Still editing"]);
+    let edited = ok(&b, &["sync"]);
     assert_eq!(edited["data"]["sync"]["conflicts"][0]["id"], "task-1");
     assert!(edited["data"]["sync"]["conflicts"][0]["reason"]
         .as_str()
@@ -784,6 +792,7 @@ fn sync_resolve_keep_remote_restores_a_validation_held_record() {
         .unwrap()
         .is_empty());
     ok(&b, &["update", "task-1-1", "--title", "Child, edited"]);
+    ok(&b, &["sync"]);
     ok(&a, &["sync"]);
     assert_eq!(title(&a, "task-1-1"), "Child, edited");
 }

@@ -78,7 +78,7 @@ smoke() {
         before="$(git rev-parse HEAD)"
         token="$("$binary" assignment task-2 --json | jq -er '.data.definitionToken')"
         milestone="$("$binary" accord claim task-2-1 --assignee dev-smoke --json)"
-        jq -e '.ok and .data.recordWritten and .data.sync.status == "local-only"' <<< "$milestone" >/dev/null
+        jq -e '.ok and .data.recordWritten and .data.sync.status == "pending"' <<< "$milestone" >/dev/null
         [[ "$(git rev-parse HEAD)" == "$before" ]]
         [[ "$("$binary" assignment task-2 --json | jq -er '.data.definitionToken')" == "$token" ]]
         if invalid="$("$binary" accord deliver task-5 --summary 'No evidence must fail' --json)"; then
@@ -87,7 +87,7 @@ smoke() {
         fi
         jq -e '.ok == false' <<< "$invalid" >/dev/null
         "$binary" show task-5 --json | jq -e '.data.accordStatus == "ready"' >/dev/null
-        "$binary" accord claim task-2 --assignee dev-smoke --json | jq -e '.ok and .data.recordWritten and .data.sync.status == "local-only"' >/dev/null
+        "$binary" accord claim task-2 --assignee dev-smoke --json | jq -e '.ok and .data.recordWritten and .data.sync.status == "pending"' >/dev/null
         [[ "$(git rev-parse HEAD)" == "$before" ]]
         [[ -z "$(git status --porcelain)" ]]
         git rev-parse --verify --quiet refs/tandem/pending >/dev/null

@@ -233,18 +233,18 @@ impl TandemProject {
         if self.git.is_none() {
             return Vec::new();
         }
-        let mut warnings = Vec::new();
-        for dir in [&self.tasks_dir, &self.decisions_dir(), &self.logs_dir] {
-            let mut found = Vec::new();
-            read_documents_tolerant(dir, DocumentLocation::Board, "Board", &mut found);
-            warnings.extend(found.into_iter().filter_map(|warning| {
+        let effective = self.read_effective();
+        let mut warnings: Vec<String> = effective
+            .parse_warnings
+            .iter()
+            .filter_map(|warning| {
                 let detail = warning.strip_prefix("Board load warning: ")?;
                 Some(format!(
                     "skipped a record that cannot be read and is held from sync: {detail}"
                 ))
-            }));
-        }
-        warnings.extend(self.read_effective().warnings);
+            })
+            .collect();
+        warnings.extend(effective.warnings);
         warnings
     }
 
@@ -255,23 +255,36 @@ impl TandemProject {
     /// working, and writes to it are refused (see [`write::held_error`]).
     /// Nothing on disk changes; sync keeps the edit local.
     fn read_effective(&self) -> EffectiveRecords {
+        if READ_ONLY.with(|flag| flag.get()) {
+            if let Some(cached) = READ_CACHE.with(|cache| cache.borrow().clone()) {
+                return cached;
+            }
+            let computed = self.read_effective_uncached();
+            READ_CACHE.with(|cache| *cache.borrow_mut() = Some(computed.clone()));
+            return computed;
+        }
+        self.read_effective_uncached()
+    }
+
+    fn read_effective_uncached(&self) -> EffectiveRecords {
+        let mut parse_warnings = Vec::new();
         let mut documents = read_documents_tolerant(
             &self.tasks_dir,
             DocumentLocation::Board,
             "Board",
-            &mut Vec::new(),
+            &mut parse_warnings,
         );
         documents.extend(read_documents_tolerant(
             &self.decisions_dir(),
             DocumentLocation::Board,
             "Board",
-            &mut Vec::new(),
+            &mut parse_warnings,
         ));
         documents.extend(read_documents_tolerant(
             &self.logs_dir,
             DocumentLocation::Logs,
             "Board",
-            &mut Vec::new(),
+            &mut parse_warnings,
         ));
         let data_dir = self.data_dir();
         let unheld = |documents| {
@@ -279,6 +292,7 @@ impl TandemProject {
             EffectiveRecords {
                 documents,
                 warnings: Vec::new(),
+                parse_warnings: parse_warnings.clone(),
             }
         };
         if validate_documents(documents.clone()).is_ok() {
@@ -364,6 +378,7 @@ impl TandemProject {
         EffectiveRecords {
             documents: effective,
             warnings,
+            parse_warnings,
         }
     }
 
@@ -520,9 +535,24 @@ impl TandemProject {
 
 /// The records of a Git-backed board as commands read them, with a warning
 /// for each record that is held from sync.
+#[derive(Clone)]
 struct EffectiveRecords {
     documents: Vec<StoredDocument>,
     warnings: Vec<String>,
+    /// Unreadable-record warnings collected by the same parse pass.
+    parse_warnings: Vec<String>,
+}
+
+thread_local! {
+    static READ_ONLY: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    static READ_CACHE: std::cell::RefCell<Option<EffectiveRecords>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+/// Makes this process parse the board once and reuse it, for a read-only
+/// command that reads the same board through several entry points.
+pub(crate) fn cache_reads() {
+    READ_ONLY.with(|flag| flag.set(true));
 }
 
 /// Validates records as one board: metadata and Task hierarchy.

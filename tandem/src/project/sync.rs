@@ -108,6 +108,12 @@ impl Report {
         Self::new(Outcome::Pending(reason))
     }
 
+    /// A report for a saved change on a board outside Git; there is nothing to
+    /// publish or receive.
+    pub(crate) fn not_git() -> Self {
+        Self::new(Outcome::NotGit)
+    }
+
     /// The current ID for an ID reported before sync numbered it.
     pub(crate) fn renamed(&self, id: &str) -> String {
         self.renames
@@ -180,18 +186,6 @@ pub(crate) struct StatusReport {
     pub(crate) held: Vec<Held>,
     pub(crate) last_fetch: Option<u64>,
     pub(crate) last_error: Option<String>,
-}
-
-/// Whether the last successful fetch is older than `max_age`.
-pub(crate) fn is_stale(project: &TandemProject, max_age: Duration) -> bool {
-    let Some(ctx) = project.git() else {
-        return false;
-    };
-    let state = State::load(ctx);
-    match state.last_fetch {
-        Some(last) => now_secs().saturating_sub(last) >= max_age.as_secs(),
-        None => true,
-    }
 }
 
 /// Whether the board syncs through a remote (so new records start with

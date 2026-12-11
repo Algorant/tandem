@@ -9,7 +9,7 @@ use std::ffi::OsString;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 /// Repository locations for the checkout Tandem was started in.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -111,32 +111,43 @@ pub(crate) fn run(dir: &Path, args: &[&str], call: GitCall<'_>) -> Result<GitOut
         let _ = stderr.read_to_end(&mut buffer);
         buffer
     });
-    let started = Instant::now();
     let mut timed_out = false;
-    let status = loop {
-        match child.try_wait() {
-            Ok(Some(status)) => break Some(status),
-            Ok(None) => {}
+    let status = match call.timeout {
+        // No bound: block in wait(2) instead of polling try_wait every 5 ms.
+        None => match child.wait() {
+            Ok(status) => Some(status),
             Err(error) => return Err(format!("could not wait for git: {error}")),
-        }
-        if call.timeout.is_some_and(|limit| started.elapsed() >= limit) {
-            #[cfg(unix)]
-            {
-                let result = unsafe { libc::kill(-(child.id() as libc::pid_t), libc::SIGKILL) };
-                if result == -1 {
-                    let error = std::io::Error::last_os_error();
-                    return Err(format!("could not terminate git process group: {error}"));
+        },
+        // Bounded: a waiter thread blocks in wait(2); the caller blocks on the
+        // channel with the timeout and kills the process group on expiry.
+        Some(limit) => {
+            let pid = child.id();
+            let (tx, rx) = std::sync::mpsc::channel();
+            std::thread::spawn(move || {
+                let _ = tx.send(child.wait());
+            });
+            match rx.recv_timeout(limit) {
+                Ok(Ok(status)) => Some(status),
+                Ok(Err(error)) => return Err(format!("could not wait for git: {error}")),
+                Err(_) => {
+                    #[cfg(unix)]
+                    {
+                        let result = unsafe { libc::kill(-(pid as libc::pid_t), libc::SIGKILL) };
+                        if result == -1 {
+                            let error = std::io::Error::last_os_error();
+                            return Err(format!("could not terminate git process group: {error}"));
+                        }
+                    }
+                    #[cfg(not(unix))]
+                    {
+                        let _ = pid;
+                    }
+                    let _ = rx.recv();
+                    timed_out = true;
+                    None
                 }
             }
-            #[cfg(not(unix))]
-            {
-                let _ = child.kill();
-            }
-            let _ = child.wait();
-            timed_out = true;
-            break None;
         }
-        std::thread::sleep(Duration::from_millis(5));
     };
     if let Some(writer) = writer {
         let _ = writer.join();

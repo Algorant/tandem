@@ -15,7 +15,7 @@ An Epic groups Tasks; a Task may have leaf Subtasks. Decisions record durable ch
 
 In a Git repository, `.tandem/` lives in the main worktree, is ignored by source Git, and syncs independently through the repository's `tandem` branch. Linked worktrees use the same board. Board changes are not source commits. tandem manages the branch; do not manually commit or merge it. Board commits use the repository's `git config user.name` and `user.email`, so remotes with commit-author rules accept them; without a configured identity they fall back to `tandem <tandem@localhost>`.
 
-A board outside Git is local to that directory. For multiple machines, install a compatible tandem version everywhere, configure the same remote, and sync the board through `tandem`. Offline changes remain saved locally and are reported as **pending** until the remote accepts them.
+A board outside Git is local to that directory. For multiple machines, install a compatible tandem version everywhere, configure the same remote, and sync the board through `tandem`. Reads and writes work on the files alone: a change stays saved locally and is reported as **pending** until `tandem sync` commits, fetches and pushes it, and stays pending offline until the remote accepts it.
 
 [![Source Git and the tandem-managed board use separate histories.](/images/source-and-tandem-sync.png)](/images/source-and-tandem-sync.png)
 
