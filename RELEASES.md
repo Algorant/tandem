@@ -2,6 +2,19 @@
 
 Curated release notes for published Tandem versions. Add one meaningful `## X.Y.Z` section while preparing a release; `just release X.Y.Z` verifies that cargo-dist includes that section in the GitHub Release body. Detailed task, commit, and log history remains in Tandem.
 
+## 0.22.0
+
+Protocol remains 0.5.0; existing boards need no migration.
+
+### Changed
+
+- A Task tagged `ask` closes only by a human's answer: `complete` and `cancel` refuse it unless a nonblank `--reviewer` is given, with "an ask closes only by Algorant's answer: deliver it instead (tandem accord deliver)". The check runs before any write. Untagged Tasks and Subtasks close as before, and `answer` keeps closing an ask with its own reviewer.
+- Completing an `ask` from the TUI records Algorant as its reviewer.
+
+### Added
+
+- `cancel --reviewer NAME` stores the reviewer in `resolution.reviewer`, as `complete` does.
+
 ## 0.21.0
 
 Protocol remains 0.5.0; existing boards need no migration. Tandem is now fully on demand: reads and writes work on the board files alone, and `tandem sync` is the one command that commits, fetches and pushes them.
