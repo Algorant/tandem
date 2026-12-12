@@ -62,6 +62,7 @@ pub(crate) struct DocumentListItemDto {
     pub(crate) last_answer: Option<LastAnswerDto>,
     pub(crate) archived_at: Option<String>,
     pub(crate) outcome: Option<String>,
+    pub(crate) resolution: Option<ResolutionDto>,
     pub(crate) updated_at: Option<String>,
 }
 
@@ -91,6 +92,7 @@ pub(crate) fn list_item(document: &Document) -> DocumentListItemDto {
         last_answer: last_answer(document),
         archived_at: document.field("archivedAt").map(str::to_string),
         outcome: document.field("resolution.outcome").map(str::to_string),
+        resolution: resolution(document),
         updated_at: document.field("updatedAt").map(str::to_string),
     }
 }
@@ -228,13 +230,26 @@ pub(crate) struct ValidationDto {
     pub(crate) requested_at: Option<String>,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, Debug)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct ResolutionDto {
     pub(crate) outcome: String,
     pub(crate) note: Option<String>,
     pub(crate) files_changed: Vec<String>,
     pub(crate) reviewer: Option<String>,
+}
+
+/// The one resolution projection shared by `show` and list rows: present only
+/// for archived tasks, `null` otherwise.
+fn resolution(document: &Document) -> Option<ResolutionDto> {
+    (document.location == DocumentLocation::Logs && document.doc_type() == "task").then(|| {
+        ResolutionDto {
+            outcome: resolution_outcome(document).to_string(),
+            note: resolution_note(document).map(str::to_string),
+            files_changed: resolution_files_changed(document),
+            reviewer: resolution_reviewer(document).map(str::to_string),
+        }
+    })
 }
 
 #[derive(Serialize)]
@@ -311,13 +326,7 @@ fn build_detail(
         .iter()
         .map(|child| child_row(read, child, with_child_log))
         .collect::<Result<Vec<_>, _>>()?;
-    let resolution = (document.location == DocumentLocation::Logs && document.doc_type() == "task")
-        .then(|| ResolutionDto {
-            outcome: resolution_outcome(document).to_string(),
-            note: resolution_note(document).map(str::to_string),
-            files_changed: resolution_files_changed(document),
-            reviewer: resolution_reviewer(document).map(str::to_string),
-        });
+    let resolution = resolution(document);
     let accord = accord_status(document).map(|_| {
         AccordDto::from(AccordRecord::from_document(
             document,
