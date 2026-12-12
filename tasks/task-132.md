@@ -3,14 +3,16 @@ id: task-132
 uid: 549ae43b-53f7-4d88-b00b-5522598a255d
 type: task
 title: "Add references to list rows"
-state: todo
+state: "in-progress"
 references: [".pi:task-935", ".pi:task-935-1"]
 tags: ["protocol"]
 accord:
-  status: "ready"
-  updatedAt: "2026-12-12T06:09:05Z"
+  status: "claimed"
+  claimedAt: "2026-12-12T06:09:12Z"
+  updatedAt: "2026-12-12T06:09:12Z"
 createdAt: "2026-12-12T06:09:05Z"
-updatedAt: "2026-12-12T06:09:05Z"
+updatedAt: "2026-12-12T06:09:12Z"
+assignee: "pi:list-references-field"
 ---
 
 ## Description

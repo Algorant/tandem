@@ -500,3 +500,4 @@
 {"ts":"2026-12-12T03:21:02Z","event":"task.completed","id":"task-130","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":500,"data":{}}
 {"ts":"2026-12-12T06:07:23Z","event":"task.created","id":"task-131","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":501,"data":{"title":"Map what protects a Tandem release before the unit-test cutover"}}
 {"ts":"2026-12-12T06:09:05Z","event":"task.created","id":"task-132","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":502,"data":{"title":"Add references to list rows"}}
+{"ts":"2026-12-12T06:09:12Z","event":"accord.claimed","id":"task-132","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":503,"data":{}}
