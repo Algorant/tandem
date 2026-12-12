@@ -508,3 +508,4 @@
 {"ts":"2026-12-12T06:11:02Z","event":"task.completed","id":"task-132","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":508,"data":{}}
 {"ts":"2026-12-12T15:53:30Z","event":"task.created","id":"task-133","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":509,"data":{"title":"Cut over to real Tandem checks"}}
 {"ts":"2026-12-12T15:53:39Z","event":"accord.claimed","id":"task-133","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":510,"data":{}}
+{"ts":"2026-12-12T15:55:16Z","event":"task.created","id":"task-134","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":511,"data":{"title":"Expose closure details in bulk list"}}
