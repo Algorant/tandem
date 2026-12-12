@@ -53,6 +53,7 @@ pub(crate) struct DocumentListItemDto {
     pub(crate) assignee: Option<String>,
     pub(crate) parent_id: Option<String>,
     pub(crate) tags: Vec<String>,
+    pub(crate) references: Vec<String>,
     pub(crate) accord_status: Option<String>,
     pub(crate) blocked_note: Option<String>,
     pub(crate) question: Option<String>,
@@ -79,6 +80,7 @@ pub(crate) fn list_item(document: &Document) -> DocumentListItemDto {
         assignee: document.field("assignee").map(str::to_string),
         parent_id: document.field("parentId").map(str::to_string),
         tags: values(document, "tags"),
+        references: values(document, "references"),
         accord_status: accord_status(document).map(str::to_string),
         blocked_note: (accord_status(document) == Some("blocked"))
             .then(|| document.field("accord.note").map(str::to_string))

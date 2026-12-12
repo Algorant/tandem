@@ -42,7 +42,7 @@ With `--json`, commands return an envelope such as:
 {"ok":true,"data":{},"warnings":[]}
 ```
 
-`list --json` items carry `id`, `type`, `kind`, `title`, `location`, `state`, `priority`, `effort`, `assignee`, `parentId`, `tags`, `accordStatus`, `blockedNote`, `question`, `archivedAt`, `outcome` and `updatedAt`. The four new fields are `null` when absent; `blockedNote` is populated only for a blocked Accord. `--no-sync` is accepted and ignored: reads never sync or fetch, so the flag changes nothing and the command prints one warning saying so.
+`list --json` items carry `id`, `type`, `kind`, `title`, `location`, `state`, `priority`, `effort`, `assignee`, `parentId`, `tags`, `references`, `accordStatus`, `blockedNote`, `question`, `archivedAt`, `outcome` and `updatedAt`. `references` is always an array, `[]` when none, matching `show`. The four new fields are `null` when absent; `blockedNote` is populated only for a blocked Accord. `--no-sync` is accepted and ignored: reads never sync or fetch, so the flag changes nothing and the command prints one warning saying so.
 
 Reads and writes never run Git sync work. A mutation saves the board files, and `tandem sync` is the one command that commits, fetches and pushes them; a command that creates a record (`init`, `add`, `rules add`) publishes it so its ID is final. Until then a mutation reports `pending`.
 
