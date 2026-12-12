@@ -2,6 +2,10 @@
 
 Curated release notes for published Tandem versions. Add one meaningful `## X.Y.Z` section while preparing a release; `just release X.Y.Z` verifies that cargo-dist includes that section in the GitHub Release body. Detailed task, commit, and log history remains in Tandem.
 
+## 0.23.0
+
+`list --json` now includes `references` on every row, including Subtasks and archived records. It matches `show --json`: stored references are returned unchanged, and a record with none returns `[]`. Protocol remains 0.5.0; no board migration is needed.
+
 ## 0.22.0
 
 Protocol remains 0.5.0; existing boards need no migration.
