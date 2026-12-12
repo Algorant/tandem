@@ -1,7 +1,6 @@
 //! Shared Decision creation and diagnostic orchestration.
 
 use std::collections::BTreeMap;
-use std::path::PathBuf;
 
 use crate::app::support::{
     create_record, current_timestamp, prepare_event, reference_target_exists,
@@ -38,8 +37,6 @@ pub(crate) struct AddOptions {
 pub(crate) struct AddOutcome {
     pub(crate) id: String,
     pub(crate) title: String,
-    pub(crate) status: String,
-    pub(crate) path: PathBuf,
     pub(crate) warnings: Vec<String>,
 }
 
@@ -60,16 +57,8 @@ pub(crate) struct UpdateOptions {
 #[derive(Debug)]
 pub(crate) struct UpdateOutcome {
     pub(crate) id: String,
-    pub(crate) path: PathBuf,
     pub(crate) changes: Vec<UpdateChange>,
     pub(crate) warnings: Vec<String>,
-}
-
-#[derive(Debug)]
-pub(crate) struct WithdrawOutcome {
-    pub(crate) id: String,
-    pub(crate) reason: String,
-    pub(crate) path: PathBuf,
 }
 
 pub(crate) fn add(project: &TandemProject, options: AddOptions) -> Result<AddOutcome, Error> {
@@ -141,8 +130,6 @@ pub(crate) fn add(project: &TandemProject, options: AddOptions) -> Result<AddOut
     Ok(AddOutcome {
         id: created.id,
         title,
-        status: status.to_string(),
-        path: created.path,
         warnings,
     })
 }
@@ -217,8 +204,6 @@ pub(crate) fn update(
             removes.push(field);
             changes.push(UpdateChange {
                 field: (*field).to_string(),
-                old: "<set>".to_string(),
-                new: "<cleared>".to_string(),
             });
         }
     }
@@ -232,18 +217,14 @@ pub(crate) fn update(
     if apply_body.is_some() {
         changes.push(UpdateChange {
             field: "body".to_string(),
-            old: "<body>".to_string(),
-            new: "<body>".to_string(),
         });
     }
 
     let warnings = diagnostics_for(project, &options.references, &options.supersedes, &[])?;
     let doc_id = doc.id().to_string();
-    let path = doc.path.clone();
     if changes.is_empty() {
         return Ok(UpdateOutcome {
             id: doc_id,
-            path,
             changes,
             warnings,
         });
@@ -270,7 +251,6 @@ pub(crate) fn update(
     prepared_events.append_for_id(&doc_id)?;
     Ok(UpdateOutcome {
         id: doc_id,
-        path,
         changes,
         warnings,
     })
@@ -370,8 +350,6 @@ fn apply_decision_scalar(
         updates.insert(key.to_string(), value.to_string());
         changes.push(UpdateChange {
             field: key.to_string(),
-            old: old.to_string(),
-            new: value.to_string(),
         });
     }
     Ok(())
@@ -401,15 +379,11 @@ fn apply_decision_status(
     updates.insert("status".to_string(), status.to_string());
     changes.push(UpdateChange {
         field: "status".to_string(),
-        old: old.to_string(),
-        new: status.to_string(),
     });
     if decision_status_sets_decided_at(status) {
         updates.insert("decidedAt".to_string(), now.to_string());
         changes.push(UpdateChange {
             field: "decidedAt".to_string(),
-            old: doc.field("decidedAt").unwrap_or("").to_string(),
-            new: now.to_string(),
         });
     }
 }
@@ -429,49 +403,8 @@ fn apply_decision_list(
         updates.insert(key.to_string(), inline_array(values));
         changes.push(UpdateChange {
             field: key.to_string(),
-            old: display_list(&old),
-            new: display_list(values),
         });
     }
-}
-
-fn display_list(values: &[String]) -> String {
-    if values.is_empty() {
-        "[]".to_string()
-    } else {
-        format!("[{}]", values.join(", "))
-    }
-}
-
-pub(crate) fn withdraw(
-    project: &TandemProject,
-    id: &str,
-    reason: String,
-) -> Result<WithdrawOutcome, Error> {
-    let doc = active_decision(project, id)?;
-    let (content, signature) = read_file_snapshot(project, &doc.path)?;
-    let now = current_timestamp();
-    let updates = BTreeMap::from([
-        ("status".to_string(), "withdrawn".to_string()),
-        ("withdrawnAt".to_string(), now.clone()),
-        ("withdrawalReason".to_string(), reason.clone()),
-        ("updatedAt".to_string(), now),
-    ]);
-    let patched = patch_frontmatter_content(&content, &updates, &[])?;
-    ensure_file_unchanged(&doc.path, &signature)?;
-    let prepared_events = prepare_event(
-        project,
-        "decision.updated",
-        serde_json::json!({"fields": ["status", "withdrawalReason"]}),
-    )?;
-    ensure_file_unchanged(&doc.path, &signature)?;
-    write_atomic(&doc.path, &patched)?;
-    prepared_events.append_for_id(doc.id())?;
-    Ok(WithdrawOutcome {
-        id: doc.id().to_string(),
-        reason,
-        path: doc.path,
-    })
 }
 
 fn active_decision(project: &TandemProject, id: &str) -> Result<StoredDocument, Error> {

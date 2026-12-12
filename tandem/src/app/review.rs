@@ -21,14 +21,12 @@ pub(crate) struct ReviewOptions {
     pub(crate) reviewer: Option<String>,
     pub(crate) note: Option<String>,
     pub(crate) kind: Option<String>,
-    pub(crate) json: bool,
 }
 
 #[derive(Debug)]
 pub(crate) struct ReviewOutcome {
     pub(crate) id: String,
     pub(crate) state: String,
-    pub(crate) event_name: String,
 }
 
 #[derive(Debug)]
@@ -287,6 +285,5 @@ pub(crate) fn transition(
     Ok(ReviewOutcome {
         id: doc.id().to_string(),
         state: "validation".to_string(),
-        event_name: "review.requested".to_string(),
     })
 }

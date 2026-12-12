@@ -75,10 +75,6 @@ pub(crate) const STATUSES: &[&str] = &[
     "blocked",
 ];
 pub(crate) const LEGACY_STATUSES: &[&str] = &[];
-pub(crate) const ACTIONS: &[&str] = &[
-    "claim", "deliver", "rework", "block", "resume", "release", "fail",
-];
-
 pub(crate) fn status(document: &Document) -> Option<&str> {
     document
         .field("accord.status")

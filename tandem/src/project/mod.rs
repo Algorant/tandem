@@ -454,13 +454,6 @@ impl TandemProject {
             .unwrap_or_else(|| id.to_string()))
     }
 
-    pub(crate) fn read_board_document(&self, id: &str) -> Result<Option<StoredDocument>, CliError> {
-        Ok(self
-            .read_board_documents()?
-            .into_iter()
-            .find(|document| document.id() == id))
-    }
-
     pub(crate) fn read_config_yaml(&self) -> Result<Option<Yaml>, CliError> {
         read_frontmatter_yaml_file(&self.config_path)
     }

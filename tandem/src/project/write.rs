@@ -179,38 +179,6 @@ pub(crate) fn write_new_atomic(path: &Path, content: &str) -> Result<bool, CliEr
     }
 }
 
-pub(crate) fn create_new_sequential_document_after<F>(
-    project: &TandemProject,
-    prefix: &str,
-    last_allocated: usize,
-    content_for_id: F,
-) -> Result<CreatedDocument, CliError>
-where
-    F: FnMut(&str) -> String,
-{
-    create_new_sequential_document_in_dir_after(
-        &project.tasks_dir,
-        prefix,
-        last_allocated,
-        content_for_id,
-    )
-}
-
-/// Creates a new sequential document under an explicit directory (for example
-/// the durable decisions store). Decisions are active durable records in
-/// `.tandem/decisions/` per the protocol 0.3.0 layout.
-pub(crate) fn create_new_sequential_document_in_dir_after<F>(
-    dir: &Path,
-    prefix: &str,
-    last_allocated: usize,
-    content_for_id: F,
-) -> Result<CreatedDocument, CliError>
-where
-    F: FnMut(&str) -> String,
-{
-    create_new_sequential_file_after(dir, prefix, last_allocated, content_for_id)
-}
-
 pub(crate) fn create_new_sequential_file_after<F>(
     dir: &Path,
     prefix: &str,
@@ -227,7 +195,7 @@ where
         let id = format!("{prefix}-{next_number}");
         let path = dir.join(format!("{id}.md"));
         if write_new_atomic(&path, &content_for_id(&id))? {
-            return Ok(CreatedDocument { id, path });
+            return Ok(CreatedDocument { id });
         }
         next_number = next_number.checked_add(1).ok_or_else(|| {
             CliError::user(format!("ID allocation failure: {prefix} sequence overflow"))
@@ -241,7 +209,6 @@ where
 #[derive(Debug)]
 pub(crate) struct CreatedDocument {
     pub(crate) id: String,
-    pub(crate) path: PathBuf,
 }
 
 pub(crate) fn preflight_archive_board_document(

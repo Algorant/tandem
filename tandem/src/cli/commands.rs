@@ -734,7 +734,6 @@ fn review(args: ReviewArgs, json: bool) -> Result<super::StartupRequest, CliErro
             note: Some(args.note),
             reviewer: args.reviewer,
             kind: args.kind,
-            ..Default::default()
         },
     )?;
     let report = save(&project);

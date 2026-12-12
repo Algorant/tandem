@@ -1,7 +1,6 @@
 //! Shared accord and Validation lifecycle operations.
 
 use std::collections::BTreeMap;
-use std::path::PathBuf;
 
 use serde::Serialize;
 
@@ -409,12 +408,8 @@ pub(crate) fn append_feedback_entry(
 #[derive(Debug)]
 pub(crate) struct AccordTransitionOutcome {
     pub(crate) id: String,
-    pub(crate) previous_status: String,
     pub(crate) status: String,
-    pub(crate) previous_state: String,
-    pub(crate) synced_state: Option<String>,
     pub(crate) event_name: String,
-    pub(crate) path: PathBuf,
 }
 
 pub(crate) fn transition(
@@ -427,17 +422,11 @@ pub(crate) fn transition(
         if let Some(doc) = hierarchy.document(&options.id) {
             if doc.location == DocumentLocation::Board && doc.field("state") == Some("validation") {
                 let feedback = options.note.as_deref().unwrap_or("");
-                let previous_status = accord_status(doc).unwrap_or("missing").to_string();
-                let path = doc.path.clone();
                 let outcome = request_validation_rework(workspace, &options.id, "cli", feedback)?;
                 return Ok(AccordTransitionOutcome {
                     id: outcome.id,
-                    previous_status,
                     status: "rework".to_string(),
-                    previous_state: "validation".to_string(),
-                    synced_state: Some(outcome.state),
                     event_name: "validation.rework".to_string(),
-                    path,
                 });
             }
         }
@@ -479,13 +468,10 @@ pub(crate) fn transition(
     }
     let previous_state = doc.field("state").unwrap_or("-").to_string();
     let effect = accord::state_effect(action, &previous_state);
-    let synced_state = if let Some(state) = effect.state {
+    if let Some(state) = effect.state {
         validate_state(workspace, state)?;
         updates.insert("state".to_string(), state.to_string());
-        Some(state.to_string())
-    } else {
-        None
-    };
+    }
     let mut removes = assignee_removes;
     if action == "rework" {
         removes.extend([
@@ -531,19 +517,15 @@ pub(crate) fn transition(
         project::write::preflight_archive_board_document(workspace, &doc.path, &signature)?;
         let prepared_events =
             prepare_event(workspace, accord::event_name(action), serde_json::json!({}))?;
-        let log_path = project::write::archive_board_document(
+        project::write::archive_board_document(
             workspace, &doc.path, &signature, &patched, "failed",
         )?;
         prepared_events.append_for_id(doc.id())?;
         drop(_hierarchy_lock);
         return Ok(AccordTransitionOutcome {
             id: doc.id().to_string(),
-            previous_status,
             status: status.to_string(),
-            previous_state,
-            synced_state: None,
             event_name: accord::event_name(action).to_string(),
-            path: log_path,
         });
     }
 
@@ -564,11 +546,7 @@ pub(crate) fn transition(
 
     Ok(AccordTransitionOutcome {
         id: doc.id().to_string(),
-        previous_status,
         status: status.to_string(),
-        previous_state,
-        synced_state,
         event_name,
-        path: doc.path,
     })
 }

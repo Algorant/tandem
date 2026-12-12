@@ -1,7 +1,6 @@
 //! Shared Task lifecycle operations.
 
 use std::collections::BTreeMap;
-use std::path::PathBuf;
 
 use crate::app::support::{
     active_task_descendant_ids, create_record, current_timestamp,
@@ -17,7 +16,7 @@ use crate::project::{
     render_accord_block, replace_markdown_body, write_atomic, yaml_double_quote,
     ProjectHierarchy as HierarchyIndex, StoredDocument as Document, TandemProject,
 };
-use crate::protocol::accord::{status as accord_status, AccordRecord};
+use crate::protocol::accord::AccordRecord;
 use crate::protocol::document::{
     is_absolute_reference_url, parse_field_values, validate_task_kind, EFFORTS, KIND_PAPERCUT,
     PAPERCUT_DEFAULT_PRIORITY, PRIORITIES,
@@ -72,17 +71,10 @@ fn render_accord_block_for_new_task(options: &AddOptions, now: &str) -> String {
     })
 }
 
-fn push_array_line_indented(lines: &mut Vec<String>, key: &str, values: &[String]) {
-    if !values.is_empty() {
-        lines.push(format!("  {key}: {}", inline_array(values)));
-    }
-}
-
 #[derive(Debug, Default)]
 pub(crate) struct AddOptions {
     pub(crate) title: Option<String>,
     pub(crate) state: Option<String>,
-    pub(crate) json: bool,
     pub(crate) description: Option<String>,
     pub(crate) acceptance: Vec<String>,
     pub(crate) constraints: Vec<String>,
@@ -102,19 +94,8 @@ pub(crate) struct AddOptions {
 #[derive(Debug)]
 pub(crate) struct AddOutcome {
     pub(crate) id: String,
-    pub(crate) state: String,
     pub(crate) title: String,
-    pub(crate) kind: Option<String>,
-    pub(crate) parent: Option<String>,
-    pub(crate) parent_relationship: Option<ParentRelationship>,
-    pub(crate) path: PathBuf,
     pub(crate) warnings: Vec<String>,
-}
-
-#[derive(Debug, Default)]
-pub(crate) struct MoveOptions {
-    pub(crate) id: String,
-    pub(crate) state: Option<String>,
 }
 
 #[derive(Debug, Default)]
@@ -141,17 +122,13 @@ pub(crate) struct UpdateOptions {
 #[derive(Debug, Clone)]
 pub(crate) struct UpdateChange {
     pub(crate) field: String,
-    pub(crate) old: String,
-    pub(crate) new: String,
 }
 
 #[derive(Debug)]
 pub(crate) struct UpdateOutcome {
     pub(crate) id: String,
-    pub(crate) path: PathBuf,
     pub(crate) changes: Vec<UpdateChange>,
     pub(crate) warnings: Vec<String>,
-    pub(crate) parent_relationship: Option<ParentRelationship>,
 }
 
 #[derive(Debug, Default)]
@@ -167,26 +144,12 @@ pub(crate) struct CompleteOptions {
 #[derive(Debug)]
 pub(crate) struct CompleteOutcome {
     pub(crate) id: String,
-    pub(crate) board_path: PathBuf,
-    pub(crate) log_path: PathBuf,
-    pub(crate) archived_at: String,
     pub(crate) warnings: Vec<String>,
-    pub(crate) has_completion_warnings: bool,
-}
-
-#[derive(Debug, Default)]
-pub(crate) struct CancelOptions {
-    pub(crate) id: String,
-    pub(crate) reason: Option<String>,
 }
 
 #[derive(Debug)]
 pub(crate) struct CancelOutcome {
     pub(crate) id: String,
-    pub(crate) reason: String,
-    pub(crate) board_path: PathBuf,
-    pub(crate) log_path: PathBuf,
-    pub(crate) archived_at: String,
 }
 
 /// Warning for a research or papercut Task placed under a parent. The
@@ -349,99 +312,8 @@ pub(crate) fn add(workspace: &TandemProject, options: AddOptions) -> Result<AddO
 
     Ok(AddOutcome {
         id: created.id,
-        state,
         title,
-        kind,
-        parent: options.parent,
-        parent_relationship,
-        path: created.path,
         warnings,
-    })
-}
-
-#[derive(Debug)]
-pub(crate) struct MoveTaskOutcome {
-    pub(crate) id: String,
-    pub(crate) from: String,
-    pub(crate) to: String,
-    pub(crate) changed: bool,
-    pub(crate) path: PathBuf,
-    pub(crate) accord_sync: Option<String>,
-}
-
-pub(crate) fn move_to_state(
-    workspace: &TandemProject,
-    id: &str,
-    state: &str,
-) -> Result<MoveTaskOutcome, Error> {
-    let _hierarchy_lock = project::write::HierarchyLock::acquire(workspace)?;
-    validate_state(workspace, state)?;
-
-    let hierarchy = hierarchy_from_workspace(workspace)?;
-    let doc = hierarchy
-        .document(id)
-        .filter(|doc| doc.location == DocumentLocation::Board)
-        .cloned()
-        .ok_or_else(|| Error::user(format!("active task not found: {id}")))?;
-    if doc.doc_type() != "task" {
-        return Err(Error::user(format!(
-            "Validation failed: only task documents can be moved in v0: {} is type {}",
-            doc.id(),
-            doc.doc_type()
-        )));
-    }
-    validate_task_document_against_hierarchy(workspace, &doc, &hierarchy)?;
-    let doc_id = doc.id().to_string();
-    let previous_state = doc.field("state").unwrap_or("-").to_string();
-    if previous_state == state {
-        return Ok(MoveTaskOutcome {
-            id: doc_id,
-            from: previous_state,
-            to: state.to_string(),
-            changed: false,
-            path: doc.path,
-            accord_sync: None,
-        });
-    }
-
-    let (content, signature) = read_file_snapshot(workspace, &doc.path)?;
-    let now = current_timestamp();
-    let mut updates = BTreeMap::new();
-    updates.insert("state".to_string(), state.to_string());
-    updates.insert("updatedAt".to_string(), now.clone());
-    let mut patched = patch_frontmatter_content(&content, &updates, &[])?;
-    let mut synced_accord_event = None;
-    let mut accord_sync = None;
-    if state == "in-progress" && accord_status(&doc) == Some("ready") {
-        let mut accord = AccordRecord::from_document(&doc, &now);
-        accord.status = "claimed".to_string();
-        if accord.claimed_at.is_none() {
-            accord.claimed_at = Some(now.clone());
-        }
-        patched = patch_accord_content(&patched, &accord)?;
-        synced_accord_event = Some("accord.claimed");
-        accord_sync = Some("ready -> claimed".to_string());
-    }
-    let mut event_specs = vec![(
-        "task.moved",
-        serde_json::json!({"from": previous_state, "to": state}),
-    )];
-    if let Some(event_name) = synced_accord_event {
-        event_specs.push((event_name, serde_json::json!({})));
-    }
-    ensure_file_unchanged(&doc.path, &signature)?;
-    let prepared_events = prepare_events(workspace, event_specs)?;
-    ensure_file_unchanged(&doc.path, &signature)?;
-    write_atomic(&doc.path, &patched)?;
-    prepared_events.append_for_id(&doc_id)?;
-
-    Ok(MoveTaskOutcome {
-        id: doc_id,
-        from: previous_state,
-        to: state.to_string(),
-        changed: true,
-        path: doc.path,
-        accord_sync,
     })
 }
 
@@ -506,11 +378,10 @@ pub(crate) fn update(
         )));
     }
     prospective_hierarchy.validate_all_task_hierarchies()?;
-    let parent_relationship = if options.parent.is_some() && !clears_parent {
-        prospective_hierarchy.relationship(&prospective)?
-    } else {
-        None
-    };
+    if options.parent.is_some() && !clears_parent {
+        // Resolving the relationship rejects an unresolved or invalid parent.
+        prospective_hierarchy.relationship(&prospective)?;
+    }
 
     let mut warnings = Vec::new();
     for reference in &options.references {
@@ -619,8 +490,6 @@ pub(crate) fn update(
     if replacement_body.is_some() {
         changes.push(UpdateChange {
             field: "body".to_string(),
-            old: "<body>".to_string(),
-            new: "<body>".to_string(),
         });
     }
 
@@ -628,20 +497,15 @@ pub(crate) fn update(
         if doc.field(field).is_some() && !changes.iter().any(|change| change.field == *field) {
             changes.push(UpdateChange {
                 field: (*field).to_string(),
-                old: "<set>".to_string(),
-                new: "<cleared>".to_string(),
             });
         }
     }
     let doc_id = doc.id().to_string();
-    let path = doc.path.clone();
     if changes.is_empty() {
         return Ok(UpdateOutcome {
             id: doc_id,
-            path,
             changes,
             warnings,
-            parent_relationship,
         });
     }
 
@@ -671,10 +535,8 @@ pub(crate) fn update(
 
     Ok(UpdateOutcome {
         id: doc_id,
-        path,
         changes,
         warnings,
-        parent_relationship,
     })
 }
 
@@ -783,8 +645,6 @@ fn apply_scalar_update(
         updates.insert(key.to_string(), value.to_string());
         changes.push(UpdateChange {
             field: key.to_string(),
-            old: old.to_string(),
-            new: value.to_string(),
         });
     }
     Ok(())
@@ -806,8 +666,6 @@ fn apply_list_replace_update(
         updates.insert(key.to_string(), inline_array(&new_values));
         changes.push(UpdateChange {
             field: key.to_string(),
-            old: display_list_value(&old_values),
-            new: display_list_value(&new_values),
         });
     }
 }
@@ -846,8 +704,6 @@ fn apply_accord_definition_update(
         }
         changes.push(UpdateChange {
             field: field.to_string(),
-            old: display_list_value(current),
-            new: display_list_value(&new_values),
         });
         *current = new_values;
         changed = true;
@@ -886,31 +742,6 @@ fn apply_accord_definition_update(
     accord.constraints = constraints;
     accord.validations = validations;
     Ok(Some(accord))
-}
-
-fn display_list_value(values: &[String]) -> String {
-    if values.is_empty() {
-        "[]".to_string()
-    } else {
-        format!("[{}]", values.join(", "))
-    }
-}
-
-pub(crate) fn display_change_field(field: &str, relationship: Option<ParentRelationship>) -> &str {
-    match field {
-        "parentId" => relationship
-            .unwrap_or(ParentRelationship::Parent)
-            .human_label(),
-        _ => field,
-    }
-}
-
-pub(crate) fn display_change_value(value: &str) -> String {
-    if value.is_empty() {
-        "-".to_string()
-    } else {
-        value.to_string()
-    }
 }
 
 const ASK_REQUIRES_REVIEWER: &str =
@@ -1004,11 +835,9 @@ pub(crate) fn complete_with_lock(
         .filter(|_| fixed_by_links.is_none())
         .map(|diagnostic| diagnostic.message)
         .collect::<Vec<_>>();
-    let has_completion_warnings = !warnings.is_empty();
     warnings.extend(workspace_deprecation_warnings(workspace)?);
     let (content, signature) = read_file_snapshot(workspace, &doc.path)?;
     let now = current_timestamp();
-    let archived_at = now.clone();
     // Protocol 0.3.0 (D16/D39): completing a delivered Task atomically accepts
     // the Accord and archives it; there is no accepted-but-active state.
     let mut accord = AccordRecord::from_document(&doc, &now);
@@ -1066,7 +895,7 @@ pub(crate) fn complete_with_lock(
     )?;
     project::write::preflight_archive_board_document(workspace, &doc.path, &signature)?;
     let prepared_events = prepare_event(workspace, "task.completed", serde_json::json!({}))?;
-    let log_path = project::write::archive_board_document(
+    project::write::archive_board_document(
         workspace,
         &doc.path,
         &signature,
@@ -1077,11 +906,7 @@ pub(crate) fn complete_with_lock(
     drop(_hierarchy_lock);
     Ok(CompleteOutcome {
         id: doc.id().to_string(),
-        board_path: doc.path,
-        log_path,
-        archived_at,
         warnings,
-        has_completion_warnings,
     })
 }
 
@@ -1136,7 +961,6 @@ pub(crate) fn cancel_with_lock(
 
     let (content, signature) = read_file_snapshot(workspace, &doc.path)?;
     let now = current_timestamp();
-    let archived_at = now.clone();
     let mut updates = BTreeMap::new();
     updates.insert("updatedAt".to_string(), now.clone());
     updates.insert("archivedAt".to_string(), now);
@@ -1178,17 +1002,11 @@ pub(crate) fn cancel_with_lock(
         "task.canceled",
         serde_json::json!({"reason": reason}),
     )?;
-    let log_path = project::write::archive_board_document(
-        workspace, &doc.path, &signature, &patched, "canceled",
-    )?;
+    project::write::archive_board_document(workspace, &doc.path, &signature, &patched, "canceled")?;
     prepared_events.append_for_id(doc.id())?;
     drop(_hierarchy_lock);
 
     Ok(CancelOutcome {
         id: doc.id().to_string(),
-        reason,
-        board_path: doc.path,
-        log_path,
-        archived_at,
     })
 }

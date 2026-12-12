@@ -1,13 +1,12 @@
 //! Canonical read/query composition shared by peer interfaces.
 
-use crate::app::support::hierarchy_from_project;
 use crate::app::Error;
 use crate::project::rules::rules_by_category;
 use crate::project::write::HierarchyLock;
 use crate::project::{ProjectHierarchy, StoredDocument as Document, TandemProject};
 use crate::protocol::accord::{state_divergence_warning, status as accord_status};
 use crate::protocol::document::{is_absolute_reference_url, parse_field_values};
-use crate::protocol::hierarchy::{DocumentLocation, ParentRelationship, TaskRole};
+use crate::protocol::hierarchy::{DocumentLocation, TaskRole};
 use crate::protocol::ids::compare_ids;
 use crate::protocol::workflow::{state_matches_filter, workflow_states};
 
@@ -138,7 +137,6 @@ pub(crate) fn board_summary(project: &TandemProject) -> BoardSummary {
     summary
 }
 
-#[allow(dead_code)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Scope {
     Active,
@@ -146,7 +144,6 @@ pub(crate) enum Scope {
     All,
 }
 
-#[allow(dead_code)]
 pub(crate) fn find_rule(
     project: &TandemProject,
     id: &str,
@@ -158,7 +155,6 @@ pub(crate) fn find_rule(
     )
 }
 
-#[allow(dead_code)]
 pub(crate) fn documents_for_scope(
     project: &TandemProject,
     scope: Scope,
@@ -212,13 +208,6 @@ pub(crate) struct SearchFilter<'a> {
     pub(crate) doc_type: Option<&'a str>,
     pub(crate) tags: &'a [String],
     pub(crate) parent: Option<&'a str>,
-}
-
-pub(crate) fn load(project: &TandemProject) -> Result<Snapshot, Error> {
-    let _lock = HierarchyLock::acquire(project)?;
-    let hierarchy = hierarchy_from_project(project)?;
-    hierarchy.validate_all_task_hierarchies()?;
-    Ok(Snapshot { hierarchy })
 }
 
 pub(crate) fn load_read(project: &TandemProject) -> Result<ReadSnapshot, Error> {
@@ -285,38 +274,12 @@ pub(crate) fn load_read(project: &TandemProject) -> Result<ReadSnapshot, Error> 
 }
 
 impl Snapshot {
-    pub(crate) fn all_documents(&self) -> Vec<Document> {
-        self.hierarchy.documents.values().cloned().collect()
-    }
-
     pub(crate) fn document(&self, id: &str) -> Option<Document> {
         self.hierarchy.document(id).cloned()
     }
 
-    pub(crate) fn log_document(&self, id: &str) -> Option<Document> {
-        self.hierarchy
-            .document(id)
-            .filter(|doc| doc.location == DocumentLocation::Logs)
-            .cloned()
-    }
-
     pub(crate) fn children(&self, parent: &Document) -> Result<Vec<Document>, Error> {
         children_for(&self.hierarchy, parent)
-    }
-
-    pub(crate) fn relationships_for(
-        &self,
-        documents: &[Document],
-    ) -> Result<std::collections::BTreeMap<String, Option<ParentRelationship>>, Error> {
-        documents
-            .iter()
-            .map(|document| {
-                Ok((
-                    document.id().to_string(),
-                    self.hierarchy.relationship(document)?,
-                ))
-            })
-            .collect()
     }
 }
 

@@ -50,10 +50,6 @@ mod input;
 mod logs;
 mod pickers;
 mod reload;
-#[allow(
-    dead_code,
-    reason = "retained Review implementation is intentionally compiled pending a separate product decision"
-)]
 mod rules;
 mod state;
 mod terminal;
@@ -176,10 +172,6 @@ enum KeyAction {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-#[allow(
-    dead_code,
-    reason = "Review hit actions remain available with the retained Review implementation"
-)]
 enum HitAction {
     SwitchView(TuiView),
     SelectBoardView(usize),
@@ -206,9 +198,6 @@ enum HitAction {
     OpenEditor,
     ShowHelp,
     FocusDetail,
-    FocusReviewList,
-    SelectReviewItem(usize),
-    FocusReviewDetail,
     SelectLog(usize),
     SelectRuleCategory(usize),
     SelectRuleItem(usize),

@@ -5,7 +5,6 @@
 //! CLI output and transient Ratatui state remain in their peer interfaces.
 
 pub(crate) mod error;
-#[allow(unused_imports)]
 pub(crate) use error::{Error, ErrorKind};
 pub(crate) mod accord;
 pub(crate) mod assignment;

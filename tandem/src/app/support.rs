@@ -28,10 +28,6 @@ pub(crate) fn require_nonempty<'a>(
         .ok_or_else(|| Error::usage(message))
 }
 
-pub(crate) fn date_from_timestamp(timestamp: &str) -> String {
-    timestamp.chars().take(10).collect()
-}
-
 pub(crate) fn document_exists(project: &TandemProject, id: &str) -> Result<bool, Error> {
     Ok(project.find_document(id)?.is_some())
 }
@@ -126,7 +122,7 @@ where
                 "ID allocation failure: {id} already exists; rerun the command"
             )));
         }
-        return Ok(project::write::CreatedDocument { id, path });
+        return Ok(project::write::CreatedDocument { id });
     }
     Ok(project::write::create_new_sequential_file_after(
         dir,

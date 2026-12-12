@@ -511,19 +511,6 @@ impl TuiTheme {
         self.chip_style(color)
     }
 
-    pub(super) fn review_chip_style(&self, status: &str) -> Style {
-        let color = match normalized(status).as_str() {
-            "not-ready" => self.review.not_ready,
-            "pending" => self.review.pending,
-            "accepted" => self.review.accepted,
-            "changes-requested" => self.review.changes_requested,
-            "rejected" => self.review.rejected,
-            "failed" => self.review.failed,
-            _ => self.review.unknown,
-        };
-        self.chip_style(color)
-    }
-
     pub(super) fn state_chip_style(&self, state: &str) -> Style {
         let color = self
             .state_badges
@@ -633,22 +620,6 @@ impl TuiTheme {
         self.style(color, self.panel_background(), Modifier::empty())
     }
 
-    pub(super) fn priority_style(&self, priority: &str) -> Style {
-        let color = match normalized(priority).as_str() {
-            "critical" | "urgent" => self.priority.critical,
-            "high" => self.priority.high,
-            "medium" | "med" => self.priority.medium,
-            "low" => self.priority.low,
-            "" | "-" | "none" => self.priority.none,
-            _ => self.priority.none,
-        };
-        let modifier = match normalized(priority).as_str() {
-            "critical" | "urgent" | "high" => Modifier::BOLD,
-            _ => Modifier::empty(),
-        };
-        self.style(color, self.panel_background(), modifier)
-    }
-
     pub(super) fn accord_style(&self, status: &str) -> Style {
         let color = match normalized(status).as_str() {
             "ready" => self.accord.ready,
@@ -659,19 +630,6 @@ impl TuiTheme {
             "failed" => self.accord.failed,
             "blocked" => self.accord.blocked,
             _ => self.accord.unknown,
-        };
-        self.style(color, self.panel_background(), Modifier::empty())
-    }
-
-    pub(super) fn review_style(&self, status: &str) -> Style {
-        let color = match normalized(status).as_str() {
-            "not-ready" => self.review.not_ready,
-            "pending" => self.review.pending,
-            "accepted" => self.review.accepted,
-            "changes-requested" => self.review.changes_requested,
-            "rejected" => self.review.rejected,
-            "failed" => self.review.failed,
-            _ => self.review.unknown,
         };
         self.style(color, self.panel_background(), Modifier::empty())
     }

@@ -271,9 +271,6 @@ impl TuiApp {
                             self.focus = FocusPane::Detail
                         }
                         HitAction::FocusDetail => {}
-                        HitAction::FocusReviewList => {}
-                        HitAction::SelectReviewItem(_) => {}
-                        HitAction::FocusReviewDetail => {}
                         HitAction::SelectLog(index) if self.view == TuiView::Logs => {
                             self.selected_log = index;
                             self.log_detail_scroll = 0;

@@ -1,5 +1,4 @@
 //! Stable operational errors shared by application use cases.
-#![allow(dead_code)]
 use serde_json::Value;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -14,7 +13,6 @@ pub(crate) enum ErrorKind {
     Usage,
     NotFound,
     Validation,
-    Conflict,
     Stale,
     Io,
     Internal,
@@ -38,23 +36,6 @@ impl Error {
             kind,
             message: message.into(),
             details: None,
-        }
-    }
-
-    pub(crate) fn with_details(mut self, details: Value) -> Self {
-        self.details = Some(details);
-        self
-    }
-
-    pub(crate) fn code(&self) -> &'static str {
-        match self.kind {
-            ErrorKind::Usage => "usage",
-            ErrorKind::NotFound => "not_found",
-            ErrorKind::Validation => "validation",
-            ErrorKind::Conflict => "conflict",
-            ErrorKind::Stale => "stale",
-            ErrorKind::Io => "io",
-            ErrorKind::Internal => "internal",
         }
     }
 }

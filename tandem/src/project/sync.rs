@@ -40,7 +40,6 @@ const DEFAULT_TIMEOUT_SECS: u64 = 10;
 
 /// File path (relative to the board) to text content.
 pub(crate) type Files = BTreeMap<String, String>;
-pub(crate) type BoardFingerprint = BTreeMap<String, String>;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Mode {
@@ -1593,16 +1592,6 @@ pub(crate) fn historical_message(version: &str) -> String {
     format!(
         "the .tandem/ folder holds files from a commit that predates the `{BRANCH}` branch (protocol {version}), so the board shown may be out of date. If you just ran `tandem migrate --adopt`, run `git pull`; if you checked out an older commit, switch back. Your board is safe."
     )
-}
-
-/// Digests the synced board files by path and content for change detection.
-pub(crate) fn board_fingerprint(board: &Path) -> Result<BoardFingerprint, String> {
-    read_board_dir_inner(board, false).map(|files| {
-        files
-            .into_iter()
-            .map(|(path, content)| (path, fake_oid(&content)))
-            .collect()
-    })
 }
 
 /// Whether a board-relative path is synced board content.

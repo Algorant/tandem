@@ -120,10 +120,6 @@ impl TuiApp {
         self.status = "Request rework: type feedback, Enter sends, Esc cancels.".to_string();
     }
 
-    pub(super) fn show_validation_complete_hint(&mut self) {
-        self.status = "Completion is intentionally de-emphasized in Validation. Accepting sign-off archives the Task; use the CLI to escalate work that needs human judgment.".to_string();
-    }
-
     pub(super) fn handle_validation_prompt_key(&mut self, key: KeyEvent) {
         match key.code {
             KeyCode::Esc => {

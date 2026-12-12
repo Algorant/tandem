@@ -222,8 +222,6 @@ pub(super) enum BoardSection {
 }
 
 impl BoardSection {
-    pub(super) const ALL: [Self; 3] = [Self::Standard, Self::Research, Self::Papercuts];
-
     pub(super) fn of(doc: &Document) -> Self {
         match doc.field("kind") {
             Some("research") => Self::Research,
@@ -310,14 +308,6 @@ pub(super) fn board_view_title(tab: &BoardViewTab) -> String {
         format!(" {} {} ", tab.view.label(), tab.count)
     } else {
         format!(" {} {}/{} ", tab.view.label(), tab.count, tab.total_count)
-    }
-}
-
-pub(super) fn plural_suffix(count: usize) -> &'static str {
-    if count == 1 {
-        ""
-    } else {
-        "s"
     }
 }
 

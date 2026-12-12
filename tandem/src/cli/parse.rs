@@ -1,5 +1,4 @@
 //! Process-boundary parsing helpers for the clap command model.
-#![allow(dead_code)]
 use clap::{error::ErrorKind, Parser};
 
 use super::model::Cli;
