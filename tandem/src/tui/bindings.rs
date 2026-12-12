@@ -241,26 +241,3 @@ pub(super) fn bindings_for(scope: BindingScope) -> impl Iterator<Item = &'static
         .iter()
         .filter(move |binding| binding.scope == scope)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn inventory_contains_required_sections_and_no_removed_aliases() {
-        for scope in BindingScope::ALL {
-            assert!(
-                bindings_for(scope).next().is_some(),
-                "missing {}",
-                scope.label()
-            );
-        }
-        let keys = BINDINGS
-            .iter()
-            .map(|binding| binding.keys)
-            .collect::<Vec<_>>();
-        for removed in ["P", "H/L", "A/R/C", "t/p/F", "a or n", "u/d"] {
-            assert!(!keys.contains(&removed), "removed alias remains: {removed}");
-        }
-    }
-}

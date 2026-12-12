@@ -80,26 +80,3 @@ impl From<crate::protocol::diagnostic::Diagnostic> for Error {
         Self::new(ErrorKind::Validation, error.message)
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn exposes_stable_operational_codes() {
-        assert_eq!(Error::usage("invalid").code(), "usage");
-        assert_eq!(
-            Error::new(ErrorKind::NotFound, "missing").code(),
-            "not_found"
-        );
-        assert_eq!(
-            Error::new(ErrorKind::Validation, "invalid").code(),
-            "validation"
-        );
-        assert_eq!(
-            Error::new(ErrorKind::Conflict, "conflict").code(),
-            "conflict"
-        );
-        assert_eq!(Error::new(ErrorKind::Io, "io").code(), "io");
-    }
-}

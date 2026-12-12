@@ -171,8 +171,8 @@ It carries no ANSI styling, so colors and attributes need a human look. Build
 release, not debug: debug builds render slowly enough to
 distort flicker, resize, and latency observations. `just dev` builds release
 and opens a disposable Git-backed sandbox; `just dev-project` explicitly targets
-the real project records. Use `just dev-check` for native tests and a Git-backed
-workflow smoke test.
+the real project records. Use `just dev-check` for the real-binary e2e tests and a Git-backed
+workflow smoke test; `just tui-gate` drives the release TUI in a real PTY.
 
 A snapshot cannot settle temporal behavior. Flicker, resize tearing, redraw
 latency, and cursor ghosting need a human at a terminal. So do density,
@@ -211,7 +211,7 @@ When recording durable decisions:
 When changing implementation code:
 
 - Prefer small, reviewable commits/changes.
-- Add tests with protocol changes; do not add schemas or fixtures in v0.
+- Cover protocol changes with real-binary e2e tests in `tandem/tests/`; there are no in-source unit tests, and do not add schemas or fixtures in v0.
 - Change normative semantics in `protocol/` first, then update `tandem/src/protocol/`; do not infer roles, IDs, lifecycle, accord, review, or event rules in `project`, CLI, TUI, or extensions.
 - Route durable CLI and TUI mutations through shared `app` operations over `project::TandemProject`.
 - Keep any integration CLI-only: it may build argument arrays and consume CLI JSON, but must never parse or mutate Tandem Markdown/frontmatter or reclassify protocol relationships.

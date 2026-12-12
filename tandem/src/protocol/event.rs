@@ -61,28 +61,3 @@ pub(crate) fn is_known_name(name: &str) -> bool {
             | "review.rejected"
     )
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn canonical_actor_identity_requires_all_v02_envelope_fields() {
-        let data = serde_json::json!({"title": "Task"});
-        let event = CanonicalEventEnvelope {
-            ts: "2026-07-26T00:00:00Z",
-            event: TASK_CREATED,
-            id: "task-1",
-            actor: "pi",
-            seq: 4,
-            data: &data,
-        };
-        assert_eq!(
-            CanonicalEventEnvelope::required_fields(),
-            ["ts", "event", "id", "actor", "seq", "data"]
-        );
-        assert_eq!(format!("{}:{}", event.actor, event.seq), "pi:4");
-        assert!(event.ts.contains('T') && is_known_name(event.event));
-        assert!(!event.id.is_empty() && event.data.is_object());
-    }
-}

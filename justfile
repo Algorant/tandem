@@ -49,7 +49,7 @@ dev-sandbox:
 dev-test:
 	@./scripts/dev.sh shell
 
-# Run native/CLI tests and a Git-backed assignment and board smoke test.
+# Run the real-binary e2e tests and a Git-backed assignment and board smoke test.
 dev-check:
 	@./scripts/dev.sh check
 

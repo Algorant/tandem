@@ -98,7 +98,7 @@ smoke() {
 }
 
 if [[ "$mode" == check ]]; then
-    echo 'Running the full native/CLI test suite...' >&2
+    echo 'Running the real-binary e2e test suite...' >&2
     cargo test --manifest-path "$manifest"
     echo 'Running strict release-equivalent clippy...' >&2
     cargo clippy --manifest-path "$manifest" --all-targets --all-features -- -D warnings

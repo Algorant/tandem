@@ -1096,16 +1096,6 @@ pub(super) fn is_board_visible_doc(doc: &Document) -> bool {
     doc.location == DocumentLocation::Board && !is_decision_doc(doc)
 }
 
-#[cfg(test)]
-pub(super) fn validation_load_errors(
-    docs: &[Document],
-    logs: &[Document],
-    configured_states: &[String],
-) -> Vec<String> {
-    let hierarchy = TuiHierarchySnapshot::from_documents(docs, logs);
-    validation_load_errors_with_hierarchy(docs, logs, configured_states, &hierarchy)
-}
-
 pub(super) fn validation_load_errors_with_hierarchy(
     docs: &[Document],
     logs: &[Document],
@@ -1242,32 +1232,6 @@ fn insert_directory_fingerprints(
         if path.extension().and_then(|value| value.to_str()) == Some(extension) {
             insert_optional_fingerprint(files, path);
         }
-    }
-}
-
-#[cfg(test)]
-pub(super) fn review_attention_reason(doc: &Document) -> Option<String> {
-    match accord_status(doc) {
-        Some("delivered") => return Some("accord delivered".to_string()),
-        Some("blocked") => return Some("accord blocked".to_string()),
-        Some("failed") => return Some("accord failed".to_string()),
-        Some("rework") => return Some("accord in rework".to_string()),
-        Some("accepted") => return Some("accord accepted; not completed".to_string()),
-        _ => {}
-    }
-
-    if document_state_label(doc) == "validation" {
-        return Some("human validation pending".to_string());
-    }
-    if doc
-        .field("blockers")
-        .map(parse_field_values)
-        .map(|blockers| !blockers.is_empty())
-        .unwrap_or(false)
-    {
-        Some("has blockers".to_string())
-    } else {
-        None
     }
 }
 

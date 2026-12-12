@@ -15,8 +15,6 @@ pub(crate) mod links;
 pub(crate) mod project;
 pub(crate) mod queries;
 pub(crate) mod review;
-#[cfg(test)]
-mod review_contract_tests;
 pub(crate) mod rules;
 pub(crate) mod support;
 pub(crate) mod tasks;
