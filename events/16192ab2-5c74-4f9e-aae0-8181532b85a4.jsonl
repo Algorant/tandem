@@ -507,3 +507,4 @@
 {"ts":"2026-12-12T06:10:31Z","event":"task.completed","id":"task-131","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":507,"data":{}}
 {"ts":"2026-12-12T06:11:02Z","event":"task.completed","id":"task-132","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":508,"data":{}}
 {"ts":"2026-12-12T15:53:30Z","event":"task.created","id":"task-133","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":509,"data":{"title":"Cut over to real Tandem checks"}}
+{"ts":"2026-12-12T15:53:39Z","event":"accord.claimed","id":"task-133","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":510,"data":{}}
