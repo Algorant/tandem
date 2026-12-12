@@ -53,6 +53,13 @@ dev-test:
 dev-check:
 	@./scripts/dev.sh check
 
+# Real terminal gate: drive the release TUI in a real PTY (hc terminal) over a temporary Git board.
+tui-gate:
+	#!/usr/bin/env bash
+	set -euo pipefail
+	cargo build --release --manifest-path tandem/Cargo.toml
+	scripts/tests/test_tui_gate.sh tandem/target/release/tandem
+
 # Verify the local docs runtime satisfies Astro's Node floor.
 _check-docs-node:
 	#!/usr/bin/env bash
@@ -151,6 +158,8 @@ release VERSION:
 	# release build reuses the test compilation instead of building debug first.
 	cargo test --release
 	cargo build --release
+	# Real terminal gate on the release binary just built: startup, navigation, quit.
+	../scripts/tests/test_tui_gate.sh target/release/tandem
 	cargo build --profile dist
 	cargo clippy --all-targets --all-features -- -D warnings
 	cargo run -- --version
