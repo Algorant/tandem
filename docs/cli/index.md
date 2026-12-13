@@ -32,7 +32,7 @@ Rules list JSON keeps `data` as an array of `{id, category, rule, source, enable
 
 Fresh init JSON also reports `rules` with final published identities and `pointers` with per-file `added`, `already-present`, `absent` or `same-target` status. Only existing root `AGENTS.md` / `CLAUDE.md` are updated, in place with bytes and mode preserved. A directory/non-regular target is an error; a missing symlink target is skipped. A late failure reports partial initialization instead of rolling it back. An existing board still makes init fail.
 
-**Compatibility:** keep every machine and agent sharing a board on the same 0.17.x release and restart older processes after upgrading. Older clients ignore disabled rules, and 0.17.0 skips the data-only audit events, so timelines from a mixed set can be incomplete. No board migration or event-file edits are needed.
+**Compatibility:** keep every machine and agent sharing a board on the same installed Tandem release and restart older processes after upgrading. Older clients ignore disabled rules and skip the data-only audit events, so timelines from a mixed set can be incomplete. No board migration or event-file edits are needed.
 
 A Task validation beginning with `$ ` is a runnable command; unprefixed text is a manual check. For example, `--validation '$ just dev-check'` records a command to run, while `--validation 'Review the rendered page'` records a manual check.
 

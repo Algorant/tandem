@@ -68,7 +68,7 @@ The Rust package lives under `tandem/`; there is no root Cargo workspace. Do not
 
 ## Current state
 
-The CLI and TUI ship as 0.17.x against protocol 0.5.0. Development happens in the single Rust crate under `tandem/`; the public documentation is `docs/`, published by `site/`. `protocol/README.md` and `tandem --help` win over any summary in this file.
+The CLI and TUI target protocol 0.5.0. Development happens in the single Rust crate under `tandem/`; the public documentation is `docs/`, published by `site/`. `protocol/README.md` and `tandem --help` win over any summary in this file.
 
 ## Naming rules
 
