@@ -6,13 +6,13 @@ title: "complete delivers and accepts in one write: tandem complete --summary/--
 state: todo
 priority: "low"
 effort: "small"
-references: [".pi task-566", "herdra task-68"]
+references: [".pi task-566", "herdra task-68", "herdra:task-434"]
 accord:
   status: "ready"
   acceptance: ["`tandem complete <id> --summary … --evidence …` on a claimed Task archives it as completed with that summary and evidence in one write and one sync.", "Without those flags complete behaves as today."]
   updatedAt: "2026-11-06T15:04:12Z"
 createdAt: "2026-11-06T15:04:12Z"
-updatedAt: "2026-11-06T15:04:12Z"
+updatedAt: "2026-12-13T21:52:58Z"
 ---
 
 ## Description

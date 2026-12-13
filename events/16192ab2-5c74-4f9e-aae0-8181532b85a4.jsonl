@@ -512,3 +512,5 @@
 {"ts":"2026-12-12T15:55:28Z","event":"accord.claimed","id":"task-134","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":512,"data":{}}
 {"ts":"2026-12-12T15:56:03Z","event":"task.updated","id":"task-133","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":513,"data":{"fields":["references"]}}
 {"ts":"2026-12-12T16:03:31Z","event":"task.completed","id":"task-133","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":514,"data":{}}
+{"ts":"2026-12-13T21:52:58Z","event":"task.updated","id":"task-97","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":515,"data":{"fields":["references"]}}
+{"ts":"2026-12-13T21:52:58Z","event":"task.created","id":"task-135","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":516,"data":{"title":"Stop naming a Tandem version in current guidance"}}
