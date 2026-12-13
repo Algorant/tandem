@@ -230,3 +230,96 @@ fn cli_deliver_rejects_empty_evidence_without_record_or_event_mutation() {
     assert!(event_bytes(&root_dir).len() > before_events.len());
     std::fs::remove_dir_all(root_dir).unwrap();
 }
+
+#[test]
+fn complete_with_delivery_fields_delivers_and_accepts_in_one_write() {
+    const WARNING: &str = "complete normally follows a delivered Accord";
+    let root_dir = root("complete-delivery");
+    std::fs::create_dir_all(&root_dir).unwrap();
+    run(&root_dir, &["init", "--title", "complete-delivery"]);
+    for title in ["Plain", "Parent", "Fallback"] {
+        run(&root_dir, &["add", "task", title, "--acceptance", "accept"]);
+    }
+    run(
+        &root_dir,
+        &[
+            "add",
+            "task",
+            "Child",
+            "--parent",
+            "task-2",
+            "--acceptance",
+            "accept",
+        ],
+    );
+    for id in ["task-1", "task-2-1", "task-3"] {
+        run(&root_dir, &["accord", "claim", id, "--assignee", "worker"]);
+    }
+
+    // Partial or wrong-status delivery fails without writing.
+    let path = root_dir.join(".tandem/tasks/task-1.md");
+    let before = std::fs::read(&path).unwrap();
+    let events = event_bytes(&root_dir);
+    for args in [
+        vec!["complete", "task-1", "--summary", "done"],
+        vec!["complete", "task-1", "--evidence", "proof"],
+        vec!["complete", "task-1", "--file-changed", "a.rs"],
+        vec!["complete", "task-1", "--summary", "done", "--evidence", " "],
+        vec![
+            "complete",
+            "task-1",
+            "--summary",
+            " ",
+            "--evidence",
+            "proof",
+        ],
+    ] {
+        failed(&root_dir, &args);
+        assert_eq!(std::fs::read(&path).unwrap(), before);
+        assert_eq!(event_bytes(&root_dir), events);
+    }
+
+    // A Task and a Subtask archive accepted, with stored delivery and no warning.
+    for id in ["task-1", "task-2-1"] {
+        let output = bin()
+            .current_dir(&root_dir)
+            .args([
+                "complete",
+                id,
+                "--summary",
+                "all done",
+                "--evidence",
+                "ran it",
+                "--evidence",
+                "read output",
+                "--file-changed",
+                "src/a.rs",
+            ])
+            .output()
+            .unwrap();
+        assert!(output.status.success());
+        assert!(!String::from_utf8_lossy(&output.stderr).contains(WARNING));
+        let shown: serde_json::Value =
+            serde_json::from_str(&run(&root_dir, &["show", id, "--json"])).unwrap();
+        assert_eq!(shown["data"]["accordStatus"], "accepted");
+        assert_eq!(shown["data"]["accord"]["summary"], "all done");
+        assert_eq!(
+            shown["data"]["accord"]["evidence"],
+            serde_json::json!(["ran it", "read output"])
+        );
+        assert_eq!(
+            shown["data"]["accord"]["filesChanged"],
+            serde_json::json!(["src/a.rs"])
+        );
+    }
+
+    // Without the fields, an undelivered Task still completes with the warning.
+    let output = bin()
+        .current_dir(&root_dir)
+        .args(["complete", "task-3"])
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    assert!(String::from_utf8_lossy(&output.stderr).contains(WARNING));
+    std::fs::remove_dir_all(root_dir).unwrap();
+}

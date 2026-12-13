@@ -139,6 +139,49 @@ pub(crate) struct CompleteOptions {
     pub(crate) review_answer: Option<crate::app::dto::LastAnswerDto>,
     /// Resolve the Task as fixed by this record (a typed `fixed-by` link).
     pub(crate) fixed_by: Option<String>,
+    /// Delivery fields recorded in the same write that accepts and archives a
+    /// claimed or rework Task, instead of a separate `accord deliver`.
+    pub(crate) delivery: Option<CompleteDelivery>,
+}
+
+/// A complete summary, evidence and optional changed files for one-step
+/// delivery plus acceptance.
+#[derive(Debug, Clone)]
+pub(crate) struct CompleteDelivery {
+    summary: String,
+    evidence: Vec<String>,
+    files_changed: Vec<String>,
+}
+
+impl CompleteDelivery {
+    /// Build delivery from the raw `complete` flags: none given is no delivery;
+    /// otherwise a nonblank summary and at least one non-empty evidence item
+    /// are both required, so a partial set of flags is rejected.
+    pub(crate) fn from_flags(
+        summary: Option<String>,
+        evidence: Vec<String>,
+        files_changed: Vec<String>,
+    ) -> Result<Option<Self>, Error> {
+        if summary.is_none() && evidence.is_empty() && files_changed.is_empty() {
+            return Ok(None);
+        }
+        let summary = require_nonempty(
+            summary.as_deref(),
+            "complete delivery requires --summary <text> together with --evidence <text>",
+        )?
+        .to_string();
+        crate::protocol::accord::validate_delivery_evidence(&evidence)
+            .map_err(|_| {
+                Error::usage(
+                    "complete delivery requires --summary <text> together with at least one non-empty --evidence <text>",
+                )
+            })?;
+        Ok(Some(Self {
+            summary,
+            evidence,
+            files_changed,
+        }))
+    }
 }
 
 #[derive(Debug)]
@@ -789,6 +832,26 @@ pub(crate) fn complete_with_lock(
     }
     require_reviewer_for_ask(&doc, options.reviewer.as_deref())?;
     validate_task_document_against_hierarchy(workspace, &doc, &hierarchy)?;
+    if options.delivery.is_some() {
+        let role = hierarchy
+            .task_role(&doc)
+            .map_err(|error| Error::user(error.message))?;
+        if role == Some(crate::protocol::hierarchy::TaskRole::Epic) {
+            return Err(Error::user(format!(
+                "Validation failed: {} is an Epic; complete delivery fields apply only to a Task or Subtask",
+                doc.id()
+            )));
+        }
+        let status = crate::protocol::accord::status(&doc)
+            .unwrap_or("missing")
+            .to_ascii_lowercase();
+        if !matches!(status.as_str(), "claimed" | "rework") {
+            return Err(Error::user(format!(
+                "Validation failed: {} has accord.status={status}; complete with delivery fields requires claimed or rework",
+                doc.id()
+            )));
+        }
+    }
     let active_descendants = active_task_descendant_ids(&hierarchy, doc.id());
     if !active_descendants.is_empty() {
         return Err(Error::user(format!(
@@ -832,7 +895,7 @@ pub(crate) fn complete_with_lock(
     let mut warnings = completion_diagnostics
         .into_iter()
         .filter(|diagnostic| diagnostic.severity == crate::protocol::diagnostic::Severity::Warning)
-        .filter(|_| fixed_by_links.is_none())
+        .filter(|_| fixed_by_links.is_none() && options.delivery.is_none())
         .map(|diagnostic| diagnostic.message)
         .collect::<Vec<_>>();
     warnings.extend(workspace_deprecation_warnings(workspace)?);
@@ -841,6 +904,19 @@ pub(crate) fn complete_with_lock(
     // Protocol 0.3.0 (D16/D39): completing a delivered Task atomically accepts
     // the Accord and archives it; there is no accepted-but-active state.
     let mut accord = AccordRecord::from_document(&doc, &now);
+    if let Some(delivery) = options.delivery.as_ref() {
+        crate::app::accord::apply_accord_action(
+            &mut accord,
+            "deliver",
+            "delivered",
+            &crate::app::accord::AccordOptions {
+                summary: Some(delivery.summary.clone()),
+                evidence: delivery.evidence.clone(),
+                files_changed: delivery.files_changed.clone(),
+                ..Default::default()
+            },
+        );
+    }
     if accord.status.eq_ignore_ascii_case("delivered") {
         accord.status = "accepted".to_string();
         accord.reviewer = options.reviewer.clone();

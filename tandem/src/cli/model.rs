@@ -339,6 +339,15 @@ pub(crate) struct CompleteArgs {
     pub(crate) fixed_by: Option<String>,
     #[arg(long, allow_hyphen_values = true)]
     pub(crate) note: Option<String>,
+    /// Deliver and accept a claimed or rework Task in one write (needs --evidence)
+    #[arg(long, allow_hyphen_values = true)]
+    pub(crate) summary: Option<String>,
+    /// Delivery evidence; repeatable (needs --summary)
+    #[arg(long, action = clap::ArgAction::Append, allow_hyphen_values = true)]
+    pub(crate) evidence: Vec<String>,
+    /// Changed file recorded with the delivery; repeatable (needs --summary)
+    #[arg(long, action = clap::ArgAction::Append)]
+    pub(crate) file_changed: Vec<String>,
 }
 #[derive(Debug, Args)]
 pub(crate) struct LinkArgs {

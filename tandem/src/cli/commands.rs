@@ -785,6 +785,8 @@ fn answer(args: AnswerArgs, json: bool) -> Result<super::StartupRequest, CliErro
 }
 
 fn complete(args: CompleteArgs, json: bool) -> Result<super::StartupRequest, CliError> {
+    let delivery =
+        app::tasks::CompleteDelivery::from_flags(args.summary, args.evidence, args.file_changed)?;
     let (project, id) = open_write_for(&args.id)?;
     let fixed_by = args
         .fixed_by
@@ -798,6 +800,7 @@ fn complete(args: CompleteArgs, json: bool) -> Result<super::StartupRequest, Cli
             note: args.note,
             review_answer: None,
             fixed_by,
+            delivery,
         },
     )?;
     let report = save(&project);
