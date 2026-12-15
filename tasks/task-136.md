@@ -7,11 +7,12 @@ state: "in-progress"
 references: ["http://desktop.tail1cefc.ts.net:8228/p/rCbGmq5ekg0"]
 tags: ["ask", "herdra-self", "herdra-report-rCbGmq5ekg0"]
 accord:
-  status: "claimed"
+  status: "blocked"
   claimedAt: "2026-12-15T17:44:50Z"
-  updatedAt: "2026-12-15T17:44:50Z"
+  note: "Herdra manual hold: Algorant requested Pending for future requirements and options planning after accepting the six-case investigation. Resume only when he asks."
+  updatedAt: "2026-12-15T17:44:56Z"
 createdAt: "2026-12-15T17:44:48Z"
-updatedAt: "2026-12-15T17:44:50Z"
+updatedAt: "2026-12-15T17:44:56Z"
 assignee: "Herdra"
 ---
 
