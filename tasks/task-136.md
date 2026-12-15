@@ -3,14 +3,16 @@ id: task-136
 uid: 0f53dd42-c8f4-40ee-82df-5354151f8072
 type: task
 title: "Explore task-state and routing fixes"
-state: todo
+state: "in-progress"
 references: ["http://desktop.tail1cefc.ts.net:8228/p/rCbGmq5ekg0"]
 tags: ["ask", "herdra-self", "herdra-report-rCbGmq5ekg0"]
 accord:
-  status: "ready"
-  updatedAt: "2026-12-15T17:44:48Z"
+  status: "claimed"
+  claimedAt: "2026-12-15T17:44:50Z"
+  updatedAt: "2026-12-15T17:44:50Z"
 createdAt: "2026-12-15T17:44:48Z"
-updatedAt: "2026-12-15T17:44:48Z"
+updatedAt: "2026-12-15T17:44:50Z"
+assignee: "Herdra"
 ---
 
 ## Description
