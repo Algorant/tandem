@@ -3,7 +3,7 @@ id: task-136
 uid: 0f53dd42-c8f4-40ee-82df-5354151f8072
 type: task
 title: "Explore task-state and routing fixes"
-state: "in-progress"
+state: "validation"
 references: ["http://desktop.tail1cefc.ts.net:8228/p/rCbGmq5ekg0"]
 tags: ["ask", "herdra-self", "herdra-report-rCbGmq5ekg0"]
 accord:
@@ -11,8 +11,11 @@ accord:
   claimedAt: "2026-12-15T17:44:50Z"
   updatedAt: "2026-12-15T19:12:54Z"
 createdAt: "2026-12-15T17:44:48Z"
-updatedAt: "2026-12-15T19:12:54Z"
+updatedAt: "2026-12-15T19:13:45Z"
 assignee: "Herdra"
+validation.note: "Herdra review v1 b2b0e5da-b523-47bf-a9cd-cdc10247e768 planning\nWhich task status problems should the first design cover?\n\n## Summary\nStart with false Idle and Pending labels, who owns the next action, and whether a background job counts as active. Map the six known incidents to expected behavior and propose the smallest changes. No implementation.\n\n## Scope\n- **Task ownership and status**\n  - Map the six known incidents to expected behavior and propose the smallest changes. No implementation.\n\n## Plan\n1. Start with false Idle and Pending labels, who owns the next action, and whether a background job counts as active.\n\n## Files\nNone"
+validation.questionId: "dceb4218-dff1-443e-a567-2383460c1e5e"
+validation.requestedAt: "2026-12-15T19:13:45Z"
 ---
 
 ## Description
