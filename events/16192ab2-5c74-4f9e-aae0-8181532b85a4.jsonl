@@ -523,3 +523,4 @@
 {"ts":"2026-12-15T17:44:56Z","event":"accord.blocked","id":"task-136","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":523,"data":{}}
 {"ts":"2026-12-15T19:12:54Z","event":"accord.resumed","id":"task-136","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":524,"data":{}}
 {"ts":"2026-12-15T19:13:45Z","event":"review.requested","id":"task-136","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":525,"data":{"criterion":null}}
+{"ts":"2026-12-15T19:21:10Z","event":"validation.rework","id":"task-136","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":526,"data":{"action":"reply","questionId":"dceb4218-dff1-443e-a567-2383460c1e5e"}}
