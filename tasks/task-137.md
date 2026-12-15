@@ -4,14 +4,16 @@ uid: aec5604f-da2e-40ca-89ba-026b076a902b
 type: task
 kind: "research"
 title: "Plan a safe Tandem release that keeps Herdra's closure fields"
-state: todo
+state: "in-progress"
 references: ["herdra:task-434", "herdra:task-434-11", "task-97", "task-133", "task-134", "task-135"]
 tags: ["config"]
 accord:
-  status: "ready"
-  updatedAt: "2026-12-15T19:52:12Z"
+  status: "claimed"
+  claimedAt: "2026-12-15T19:52:24Z"
+  updatedAt: "2026-12-15T19:52:24Z"
 createdAt: "2026-12-15T19:52:12Z"
-updatedAt: "2026-12-15T19:52:12Z"
+updatedAt: "2026-12-15T19:52:24Z"
+assignee: "pi:closure-fields-release-plan"
 ---
 
 ## Description
