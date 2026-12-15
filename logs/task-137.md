@@ -4,16 +4,19 @@ uid: aec5604f-da2e-40ca-89ba-026b076a902b
 type: task
 kind: "research"
 title: "Plan a safe Tandem release that keeps Herdra's closure fields"
-state: "in-progress"
 references: ["herdra:task-434", "herdra:task-434-11", "task-97", "task-133", "task-134", "task-135"]
 tags: ["config"]
 accord:
   status: "claimed"
   claimedAt: "2026-12-15T19:52:24Z"
-  updatedAt: "2026-12-15T19:52:24Z"
+  updatedAt: "2026-12-15T19:54:38Z"
 createdAt: "2026-12-15T19:52:12Z"
-updatedAt: "2026-12-15T19:52:24Z"
+updatedAt: "2026-12-15T19:54:38Z"
 assignee: "pi:closure-fields-release-plan"
+archivedAt: "2026-12-15T19:54:38Z"
+resolution:
+  outcome: "completed"
+  note: "Manus Closure fields release plan [task-137] finished by its starter on the shared checkout /home/algorant/Projects/tandem; no merge, and no commit range is attributed to it."
 ---
 
 ## Description
