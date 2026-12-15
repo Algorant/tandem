@@ -3,20 +3,27 @@ id: task-136
 uid: 0f53dd42-c8f4-40ee-82df-5354151f8072
 type: task
 title: "Explore task-state and routing fixes"
-state: "in-progress"
-references: ["http://desktop.tail1cefc.ts.net:8228/p/rCbGmq5ekg0"]
-tags: ["ask", "herdra-self", "herdra-report-rCbGmq5ekg0"]
+state: "validation"
+references: ["http://desktop.tail1cefc.ts.net:8228/p/rCbGmq5ekg0", "http://desktop.tail1cefc.ts.net:8228/p/jh0CXmoV8aY"]
+tags: ["ask", "herdra-self", "herdra-report-rCbGmq5ekg0", "herdra-report-jh0CXmoV8aY"]
 accord:
-  status: "claimed"
+  status: "delivered"
   claimedAt: "2026-12-15T19:25:00Z"
-  updatedAt: "2026-12-15T19:25:00Z"
+  deliveredAt: "2026-12-15T19:30:49Z"
+  summary: "Manus Task-state routing design [task-136] finished by its starter on the shared checkout /home/algorant/Projects/tandem; no merge, and no commit range is attributed to it."
+  evidence: ["Manus Task-state routing design [task-136] finished by its starter on the shared checkout /home/algorant/Projects/tandem; no merge, and no commit range is attributed to it."]
+  updatedAt: "2026-12-15T19:30:49Z"
 createdAt: "2026-12-15T17:44:48Z"
-updatedAt: "2026-12-15T19:25:00Z"
+updatedAt: "2026-12-15T19:30:53Z"
 assignee: "pi:task-state-routing-design"
 lastAnswer.action: "reply"
 lastAnswer.assignee: "Herdra"
 lastAnswer.note: "Herdra saved v1 {\"questionId\":\"dceb4218-dff1-443e-a567-2383460c1e5e\",\"kind\":\"planning\",\"question\":\"Which task status problems should the first design cover?\\n\\n## Summary\\nStart with false Idle and Pending labels, who owns the next action, and whether a background job counts as active. Map the six known incidents to expected behavior and propose the smallest changes. No implementation.\\n\\n## Scope\\n- **Task ownership and status**\\n  - Map the six known incidents to expected behavior and propose the smallest changes. No implementation.\\n\\n## Plan\\n1. Start with false Idle and Pending labels, who owns the next action, and whether a background job counts as active.\\n\\n## Files\\nNone\",\"reviewer\":\"Algorant\",\"action\":\"reply\",\"note\":\"Yes\",\"binding\":{\"task\":\"tandem:task-136\",\"owner\":\"Herdra\",\"assignee\":\"Herdra\",\"from\":{\"core\":\"4f41679cd3e638886f11314eed6e70b7\",\"terminal\":\"t6hb\"},\"to\":{\"core\":\"4f41679cd3e638886f11314eed6e70b7\",\"terminal\":\"t6hb\"},\"target\":\"t6hb\",\"mode\":\"window\",\"journal\":{\"message\":\"m1db13198\"}}}"
 lastAnswer.questionId: "dceb4218-dff1-443e-a567-2383460c1e5e"
+validation.note: "Herdra review v1 99db95e7-7f84-40d3-9c86-af3cab7592c3 look\nDoes this design explain the task status errors and what to fix first?\nhttp://desktop.tail1cefc.ts.net:8228/p/jh0CXmoV8aY\nChecked: Reviewed six before/after pairs and the reader’s wait logic. The Playoffs owner mismatch is confirmed; the background job explanation is still provisional.\n\n## Summary\nThe first priority is to let the verified new owner clear an old wait without touching your holds. Then correct who may report status and stop labelling queued answers as blocked. This accepts the design only, not implementation.\n\n## Findings\nThe report distinguishes a busy recipient from a missing one, partial work from completed delivery, and temporary jobs from idle shells. It proposes changes in Herdra, Pi and possibly Herdr. No change to Tandem itself is proposed."
+validation.questionId: "92faed02-5f70-4486-8b97-0a18d15c2f5f"
+validation.questionKind: "look"
+validation.requestedAt: "2026-12-15T19:30:53Z"
 ---
 
 ## Description
