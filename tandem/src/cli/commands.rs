@@ -402,6 +402,12 @@ fn show(args: ShowArgs, json: bool) -> Result<super::StartupRequest, CliError> {
         return Ok(super::StartupRequest::Exit);
     }
     if let Some(rule) = app::queries::find_rule(&project, &args.id)? {
+        if args.children {
+            return Err(CliError::usage(format!(
+                "--children not valid for rules: {}",
+                rule.id
+            )));
+        }
         if json {
             println!(
                 "{}",

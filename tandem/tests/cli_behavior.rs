@@ -304,6 +304,22 @@ fn show_json_returns_the_full_record_body_and_location() {
         .output()
         .unwrap();
     assert_eq!(usage.status.code(), Some(2));
+    let rule = bin()
+        .current_dir(&root)
+        .args(["show", "always-1", "--children"])
+        .output()
+        .unwrap();
+    assert_eq!(
+        rule.status.code(),
+        Some(2),
+        "a rule ID is a usage error for --children"
+    );
+    assert!(rule.stdout.is_empty(), "the error is not data");
+    assert!(
+        String::from_utf8_lossy(&rule.stderr).contains("--children not valid for rules: always-1"),
+        "the message names the flag and the rule: {rule:?}"
+    );
+    run(&["show", "always-1"]);
 
     run(&[
         "accord",
