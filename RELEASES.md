@@ -2,6 +2,19 @@
 
 Curated release notes for published Tandem versions. Add one meaningful `## X.Y.Z` section while preparing a release; `just release X.Y.Z` verifies that cargo-dist includes that section in the GitHub Release body. Detailed task, commit, and log history remains in Tandem.
 
+## 0.24.0
+
+Protocol remains 0.5.0; existing boards need no migration.
+
+### Added
+
+- `tandem show ID --children` lists a record's children under the usual header with the child's state, Accord status, newest ledger event and title, in exactly the order `show --json` already returns them. `--children --json` adds `lastLog` (`ts`, `event`, and the event's own detail) to each child entry; a rule ID is refused as a usage error.
+- `tandem complete ID --summary TEXT --evidence TEXT... [--file-changed PATH...]` delivers and accepts a claimed or rework Task in one locked write, so no separate `accord deliver` and no missing-delivery warning. Without those flags `complete` is unchanged.
+
+### Fixed
+
+- The TUI Logs timeline orders a record's events by the ledger's own sequence (timestamp, then the actor's append sequence), so events recorded in the same second no longer sort by event name.
+
 ## 0.23.0
 
 `list --json` now includes `references` on every row, including Subtasks and archived records. It matches `show --json`: stored references are returned unchanged, and a record with none returns `[]`. Protocol remains 0.5.0; no board migration is needed.
