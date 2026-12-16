@@ -3,7 +3,6 @@ id: task-138
 uid: a64ad5d9-9a97-41a1-8979-b76f43b0b39b
 type: task
 title: "tandem show --children: ordered children with state and last log line"
-state: in-progress
 effort: "small"
 assignee: "pi:show-children-flag"
 references: ["herdra:task-518", "herdra:task-518-7"]
@@ -12,9 +11,13 @@ accord:
   status: "claimed"
   acceptance: ["tandem show <id> --children prints the unchanged header block, a Children: N line, and one ordered row per child with id, state, accord, last log line and title; a record with no children prints Children: 0 and exits 0.", "tandem show <id> --children --json prints one JSON object: parent id plus the existing child entries with an added lastLog object; no field removed from today's show --json output.", "Children are ordered exactly as show --json returns them today, and the last log line comes from the newest ledger event through the projection the TUI Logs timeline also uses.", "Usage errors exit 2 and a missing record exits 1, matching today's show; the existing show contract in tandem/tests/cli_behavior.rs still passes with a children case added there, and just dev-check passes."]
   claimedAt: "2026-12-16T22:16:07Z"
-  updatedAt: "2026-12-16T22:16:07Z"
+  updatedAt: "2026-12-16T22:22:31Z"
 createdAt: "2026-12-16T22:15:01Z"
-updatedAt: "2026-12-16T22:16:07Z"
+updatedAt: "2026-12-16T22:22:31Z"
+archivedAt: "2026-12-16T22:22:31Z"
+resolution:
+  outcome: "completed"
+  note: "Added `tandem show <id> --children` with an app-owned child/last-log projection shipped to both the CLI and the TUI Logs timeline, committed as 13ec44f.; merged 64b9a500245894b0c11c7d34b38d890ad5101729..13ec44f9871039d26087566df879d1acf4adeb5d; revert: git -C \"/home/algorant/Projects/tandem\" revert --no-edit 64b9a500245894b0c11c7d34b38d890ad5101729..13ec44f9871039d26087566df879d1acf4adeb5d"
 ---
 ## Ask
 
