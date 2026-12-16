@@ -9,12 +9,13 @@ assignee: "tandem"
 references: ["herdra:task-518", "herdra:task-518-7"]
 tags: ["cli"]
 accord:
-  status: "claimed"
+  status: "blocked"
   acceptance: ["tandem show <id> --children prints the existing header block, a Children: N line, and one ordered row per child with id, state, accord, last log line and title; a record with no children prints Children: 0 and exits 0.", "tandem show <id> --children --json prints only JSON on stdout: the child rows with their last log entry, and no field removed from today's show --json output.", "Usage errors exit 2 and a missing record exits 1, matching today's show.", "A real-binary e2e in tandem/tests covers both modes and just dev-check passes."]
   claimedAt: "2026-12-16T22:15:01Z"
-  updatedAt: "2026-12-16T22:15:01Z"
+  note: "Command shape proposed to Herdra; building waits on its confirmation of order, last-log source and whether the children section replaces the header."
+  updatedAt: "2026-12-16T22:15:15Z"
 createdAt: "2026-12-16T22:15:01Z"
-updatedAt: "2026-12-16T22:15:01Z"
+updatedAt: "2026-12-16T22:15:15Z"
 ---
 
 ## Description
