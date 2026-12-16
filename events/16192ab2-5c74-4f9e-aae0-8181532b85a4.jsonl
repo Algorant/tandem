@@ -532,3 +532,5 @@
 {"ts":"2026-12-15T19:52:12Z","event":"task.created","id":"task-137","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":532,"data":{"title":"Plan a safe Tandem release that keeps Herdra's closure fields"}}
 {"ts":"2026-12-15T19:52:24Z","event":"accord.claimed","id":"task-137","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":533,"data":{}}
 {"ts":"2026-12-15T19:54:38Z","event":"task.completed","id":"task-137","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":534,"data":{}}
+{"ts":"2026-12-16T22:15:01Z","event":"task.created","id":"task-138","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":535,"data":{"title":"tandem show --children: ordered children with state and last log line"}}
+{"ts":"2026-12-16T22:15:01Z","event":"accord.claimed","id":"task-138","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":536,"data":{}}
