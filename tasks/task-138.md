@@ -9,30 +9,50 @@ assignee: "tandem"
 references: ["herdra:task-518", "herdra:task-518-7"]
 tags: ["cli"]
 accord:
-  status: "blocked"
-  acceptance: ["tandem show <id> --children prints the existing header block, a Children: N line, and one ordered row per child with id, state, accord, last log line and title; a record with no children prints Children: 0 and exits 0.", "tandem show <id> --children --json prints only JSON on stdout: the child rows with their last log entry, and no field removed from today's show --json output.", "Usage errors exit 2 and a missing record exits 1, matching today's show.", "A real-binary e2e in tandem/tests covers both modes and just dev-check passes."]
+  status: "claimed"
+  acceptance: ["tandem show <id> --children prints the unchanged header block, a Children: N line, and one ordered row per child with id, state, accord, last log line and title; a record with no children prints Children: 0 and exits 0.", "tandem show <id> --children --json prints one JSON object: parent id plus the existing child entries with an added lastLog object; no field removed from today's show --json output.", "Children are ordered exactly as show --json returns them today, and the last log line comes from the newest ledger event through the projection the TUI Logs timeline also uses.", "Usage errors exit 2 and a missing record exits 1, matching today's show; the existing show contract in tandem/tests/cli_behavior.rs still passes with a children case added there, and just dev-check passes."]
   claimedAt: "2026-12-16T22:15:01Z"
-  note: "Command shape proposed to Herdra; building waits on its confirmation of order, last-log source and whether the children section replaces the header."
-  updatedAt: "2026-12-16T22:15:15Z"
+  updatedAt: "2026-12-16T22:15:59Z"
 createdAt: "2026-12-16T22:15:01Z"
-updatedAt: "2026-12-16T22:15:15Z"
+updatedAt: "2026-12-16T22:15:59Z"
 ---
-
-## Description
-
-
 ## Ask
 
 Relayed from herdra:task-518-7 (approved CLI additions survey, Algorant): add `tandem show <id> --children`, listing a record's ordered children with state and last log line.
 
-## Scope
+## Confirmed shape (Herdra, reversible)
 
-- One flag on the existing `show` verb; no new command, no schema change.
-- Human output adds an ordered children section; today's header block stays as it is.
-- `--json` keeps every existing field and gains the children projection only when `--children` is passed.
-- The last log line is derived from the existing per-actor event ledger through one shared projection (the one the TUI Logs timeline already renders), never a second rendering.
+1. Child order is exactly the order `show --json` already returns `children` — never a second ordering.
+2. The last log line is the newest entry in the board's append-only event ledger for that id: `<ts> <event>` plus the event's own summary detail, omitting a detail that merely repeats the child title. One shared projection with the TUI Logs timeline, never a duplicate renderer.
+3. `--children` adds a section under today's header block; the header itself is unchanged.
 
-## Process
+Flag and help (everything else in `show` unchanged):
 
-Propose the exact command shape (help text, flags, human output, JSON, exit codes) to Herdra as a request before writing code; build only after that shape is confirmed.
+```
+Options:
+  -j, --json
+      --children  List this record's children with state and latest activity
+  -h, --help      Print help
+```
 
+Human output is tab-separated like `tandem list` — id, state, accord status, last log line, title — with no padding, truncation or wrapping by Tandem. An archived child carries its resolution outcome (completed/canceled/failed) where `state` would be. A record with no children prints `Children: 0`.
+
+```
+ID: task-518
+Type: task
+Title: Find where a new or improved CLI would pay off
+Location: board
+State: in-progress
+Accord: rework
+Assignee: Herdra
+Children: 7
+task-518-1	todo	ready	2026-12-16T22:11:12Z task.created	hl: homelab CLI (cart-lab), design first
+```
+
+`--json` with `--children` prints one object on stdout: the parent id and the child rows, each row today's `show --json` child entry plus `lastLog: {ts, event, summary}` (`null` when the record has no event). No existing field changes.
+
+Exit codes unchanged: 0 success (including zero children), 1 record not found or board error, 2 usage error. Warnings stay on stderr in text mode and in the JSON `warnings` array.
+
+## Layers
+
+`app` owns the projection (`children_with_log` and `last_log` over the existing `ReadSnapshot`), the CLI only renders it, and `tui/logs.rs` imports the same event-summary helper instead of keeping its own copy.
