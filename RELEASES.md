@@ -2,6 +2,14 @@
 
 Curated release notes for published Tandem versions. Add one meaningful `## X.Y.Z` section while preparing a release; `just release X.Y.Z` verifies that cargo-dist includes that section in the GitHub Release body. Detailed task, commit, and log history remains in Tandem.
 
+## 0.24.1
+
+Protocol remains 0.5.0; existing boards need no migration.
+
+### Fixed
+
+- `tandem list --json` rows carry `resolution` again: `{outcome, note, filesChanged, reviewer}` for an archived Task, `null` for active records and Decisions, matching `show`. 0.24.0 shipped without it, which broke consumers that read how an archived Task was closed; `outcome` is unchanged.
+
 ## 0.24.0
 
 Protocol remains 0.5.0; existing boards need no migration.
