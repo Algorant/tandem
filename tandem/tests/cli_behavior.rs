@@ -176,6 +176,135 @@ fn show_json_returns_the_full_record_body_and_location() {
     assert_eq!(decision["type"], "decision");
     assert!(decision["decision"].is_object());
 
+    let no_children = run(&["show", "decision-1", "--children"]);
+    assert!(
+        no_children.contains("Children: 0"),
+        "a record without children reports the count: {no_children}"
+    );
+
+    run(&["add", "task", "children parent"]);
+    run(&["add", "task", "child open", "--parent", "task-2"]);
+    run(&[
+        "add",
+        "task",
+        "child claimed",
+        "--parent",
+        "task-2",
+        "--claim",
+        "worker-b",
+    ]);
+    run(&["add", "task", "child done", "--parent", "task-2"]);
+    run(&[
+        "accord",
+        "deliver",
+        "task-2-3",
+        "--summary",
+        "s",
+        "--evidence",
+        "e",
+    ]);
+    run(&["complete", "task-2-3"]);
+
+    let text = run(&["show", "task-2", "--children"]);
+    assert!(
+        text.starts_with(
+            "ID: task-2\nType: task\nTitle: children parent\nLocation: board\nState: todo\n"
+        ),
+        "the header block is unchanged: {text}"
+    );
+    let rows: Vec<&str> = text
+        .lines()
+        .filter(|line| line.starts_with("task-2-"))
+        .collect();
+    assert_eq!(
+        text.lines()
+            .filter(|line| line.starts_with("Children:"))
+            .count(),
+        1,
+        "exactly one Children line: {text}"
+    );
+    assert!(text.contains("Children: 3\n"), "child count: {text}");
+    for row in &rows {
+        assert_eq!(row.split('\t').count(), 5, "five fields, no padding: {row}");
+    }
+
+    let with_log = data(&["show", "task-2", "--children", "--json"]);
+    assert_eq!(with_log["id"], "task-2", "the parent id is reported");
+    let json_ids: Vec<&str> = with_log["children"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|child| child["id"].as_str().unwrap())
+        .collect();
+    let text_ids: Vec<&str> = rows
+        .iter()
+        .map(|row| row.split('\t').next().unwrap())
+        .collect();
+    assert_eq!(
+        text_ids, json_ids,
+        "text rows keep the JSON child order: {text}"
+    );
+    let plain = data(&["show", "task-2", "--json"]);
+    let plain_ids: Vec<&str> = plain["children"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|child| child["id"].as_str().unwrap())
+        .collect();
+    assert_eq!(json_ids, plain_ids, "children order is unchanged");
+    assert!(
+        plain["children"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|child| child.get("lastLog").is_none()),
+        "lastLog appears only with --children: {plain}"
+    );
+
+    let open = with_log["children"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|child| child["id"] == "task-2-1")
+        .unwrap();
+    assert_eq!(open["lastLog"]["event"], "task.created");
+    assert!(
+        open["lastLog"]["summary"].is_null(),
+        "a detail repeating the child title is omitted: {open}"
+    );
+    let claimed = with_log["children"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|child| child["id"] == "task-2-2")
+        .unwrap();
+    assert_eq!(
+        claimed["lastLog"]["event"], "accord.claimed",
+        "the newest ledger event wins: {claimed}"
+    );
+    let done_row = rows
+        .iter()
+        .find(|row| row.starts_with("task-2-3\t"))
+        .unwrap();
+    assert_eq!(
+        done_row.split('\t').nth(1).unwrap(),
+        "completed",
+        "an archived child reports its resolution outcome as state: {done_row}"
+    );
+
+    let missing = bin()
+        .current_dir(&root)
+        .args(["show", "task-404", "--children"])
+        .output()
+        .unwrap();
+    assert_eq!(missing.status.code(), Some(1));
+    let usage = bin()
+        .current_dir(&root)
+        .args(["show", "--children"])
+        .output()
+        .unwrap();
+    assert_eq!(usage.status.code(), Some(2));
+
     run(&[
         "accord",
         "deliver",

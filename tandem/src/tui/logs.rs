@@ -4,6 +4,7 @@ use ratatui::style::Modifier;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::ListItem;
 
+use crate::app::dto::{compare_ledger, event_summary};
 use crate::project::{
     display_path, ProjectHierarchy as HierarchyIndex, StoredDocument as Document, TandemProject,
 };
@@ -19,6 +20,7 @@ use super::{is_canceled_log, markdownish_lines, StatusTone, TuiTheme};
 #[derive(Debug, Clone)]
 pub(super) struct LogEvent {
     pub(super) ts: String,
+    pub(super) seq: Option<u64>,
     pub(super) event: String,
     pub(super) summary: String,
     pub(super) disposition: Option<String>,
@@ -50,8 +52,10 @@ pub(super) fn load_log_events(project: &TandemProject) -> (LogEventsById, Vec<St
         let _identity = event.actor.as_deref().zip(event.seq);
         events.entry(event.id).or_default().push(LogEvent {
             ts: event.ts,
+            seq: event.seq,
             event: event.event,
-            summary: event_summary(event.summary.as_deref(), event.data.as_ref()),
+            summary: event_summary(event.summary.as_deref(), event.data.as_ref())
+                .unwrap_or_else(|| "-".to_string()),
             disposition: event
                 .data
                 .as_ref()
@@ -61,7 +65,8 @@ pub(super) fn load_log_events(project: &TandemProject) -> (LogEventsById, Vec<St
         });
     }
     for item_events in events.values_mut() {
-        item_events.sort_by(|a, b| a.ts.cmp(&b.ts).then_with(|| a.event.cmp(&b.event)));
+        item_events
+            .sort_by(|a, b| compare_ledger((&a.ts, a.seq, &a.event), (&b.ts, b.seq, &b.event)));
     }
     (events, warnings)
 }
@@ -499,53 +504,6 @@ fn push_array_detail_lines(
             Span::styled(item, theme.text_style()),
         ]));
     }
-}
-
-fn event_summary(summary: Option<&str>, data: Option<&serde_json::Value>) -> String {
-    if let Some(summary) = summary {
-        return summary.to_string();
-    }
-    let Some(data) = data else {
-        return "-".to_string();
-    };
-    if let Some(title) = data.get("title").and_then(serde_json::Value::as_str) {
-        return title.to_string();
-    }
-    if let Some(fields) = data.get("fields").and_then(serde_json::Value::as_array) {
-        let fields = fields
-            .iter()
-            .filter_map(serde_json::Value::as_str)
-            .collect::<Vec<_>>()
-            .join(", ");
-        if !fields.is_empty() {
-            return format!("Updated: {fields}");
-        }
-    }
-    if let Some((from, to)) = data
-        .get("from")
-        .and_then(serde_json::Value::as_str)
-        .zip(data.get("to").and_then(serde_json::Value::as_str))
-    {
-        return format!("{from} → {to}");
-    }
-    if let Some((action, rule_id)) = data
-        .get("action")
-        .and_then(serde_json::Value::as_str)
-        .zip(data.get("ruleId").and_then(serde_json::Value::as_str))
-    {
-        return format!("{action} {rule_id}");
-    }
-    if let Some((link_type, target)) = data
-        .get("type")
-        .and_then(serde_json::Value::as_str)
-        .zip(data.get("target").and_then(serde_json::Value::as_str))
-    {
-        return format!("{link_type} {target}");
-    }
-    data.get("reason")
-        .and_then(serde_json::Value::as_str)
-        .unwrap_or("-")
-        .to_string()
 }
 
 fn append_event_lines(lines: &mut Vec<Line<'static>>, events: &[LogEvent], theme: &TuiTheme) {

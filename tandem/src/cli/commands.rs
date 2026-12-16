@@ -356,12 +356,16 @@ fn list(args: ListArgs, json: bool) -> Result<super::StartupRequest, CliError> {
     Ok(super::StartupRequest::Exit)
 }
 
-fn show(args: IdArgs, json: bool) -> Result<super::StartupRequest, CliError> {
+fn show(args: ShowArgs, json: bool) -> Result<super::StartupRequest, CliError> {
     let (project, sync_warnings) = open_read()?;
     if let Some(doc) = project.find_document(&args.id)? {
         if json {
             let read = app::queries::load_read(&project)?;
-            let detail = app::dto::detail(&read, &doc)?;
+            let detail = if args.children {
+                app::dto::detail_with_children(&read, &doc)?
+            } else {
+                app::dto::detail(&read, &doc)?
+            };
             let mut warnings = sync_warnings;
             warnings.extend(read.warnings.iter().cloned());
             println!(
@@ -369,7 +373,17 @@ fn show(args: IdArgs, json: bool) -> Result<super::StartupRequest, CliError> {
                 serde_json::json!({"ok":true,"data":detail,"warnings":warnings})
             );
         } else {
-            print_warnings(&sync_warnings);
+            let mut warnings = sync_warnings;
+            let children = args
+                .children
+                .then(|| {
+                    let read = app::queries::load_read(&project)?;
+                    let rows = app::dto::children_with_log(&read, &doc)?;
+                    warnings.extend(read.warnings.iter().cloned());
+                    Ok::<_, CliError>(rows)
+                })
+                .transpose()?;
+            print_warnings(&warnings);
             let documents = project
                 .read_documents()?
                 .into_iter()
@@ -378,7 +392,11 @@ fn show(args: IdArgs, json: bool) -> Result<super::StartupRequest, CliError> {
             let (outgoing, incoming) = app::links::dtos(&documents, doc.id());
             print!(
                 "{}",
-                show_text(&doc, app::links::text_lines(&outgoing, &incoming))
+                show_text(
+                    &doc,
+                    app::links::text_lines(&outgoing, &incoming),
+                    children.as_deref()
+                )
             );
         }
         return Ok(super::StartupRequest::Exit);
@@ -404,7 +422,11 @@ fn show(args: IdArgs, json: bool) -> Result<super::StartupRequest, CliError> {
 ///
 /// This is deliberately not a terminal rendering of the whole record. The TUI
 /// is the human read surface; `--json` is the machine read surface.
-fn show_text(doc: &crate::project::StoredDocument, link_lines: Vec<String>) -> String {
+fn show_text(
+    doc: &crate::project::StoredDocument,
+    link_lines: Vec<String>,
+    children: Option<&[app::dto::ChildRowDto]>,
+) -> String {
     let mut lines = vec![
         format!("ID: {}", doc.id()),
         format!("Type: {}", doc.doc_type()),
@@ -421,8 +443,33 @@ fn show_text(doc: &crate::project::StoredDocument, link_lines: Vec<String>) -> S
         lines.push(format!("Assignee: {assignee}"));
     }
     lines.extend(link_lines);
+    if let Some(children) = children {
+        lines.push(format!("Children: {}", children.len()));
+        lines.extend(children.iter().map(child_text));
+    }
     lines.push(String::new());
     lines.join("\n")
+}
+
+/// One tab-separated child row: id, state, accord, last log line, title.
+fn child_text(child: &app::dto::ChildRowDto) -> String {
+    let accord = child.summary.accord_status.as_deref().unwrap_or("-");
+    let last_log = child
+        .last_log
+        .as_ref()
+        .map(last_log_text)
+        .unwrap_or_else(|| "-".to_string());
+    format!(
+        "{}\t{}\t{}\t{}\t{}",
+        child.summary.id, child.display_state, accord, last_log, child.summary.title
+    )
+}
+
+fn last_log_text(log: &app::dto::LastLogDto) -> String {
+    match &log.summary {
+        Some(summary) => format!("{} {} {}", log.ts, log.event, summary),
+        None => format!("{} {}", log.ts, log.event),
+    }
 }
 
 fn search(args: SearchArgs, json: bool) -> Result<super::StartupRequest, CliError> {

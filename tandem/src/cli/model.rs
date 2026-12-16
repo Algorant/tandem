@@ -18,7 +18,7 @@ pub(crate) struct Cli {
 pub(crate) enum Command {
     Init(InitArgs),
     Add(AddArgs),
-    Show(IdArgs),
+    Show(ShowArgs),
     Assignment(IdArgs),
     List(ListArgs),
     Search(SearchArgs),
@@ -148,6 +148,16 @@ pub(crate) struct AddDecisionArgs {
     pub(crate) reference: Vec<String>,
     #[arg(long, action = clap::ArgAction::Append, allow_hyphen_values = true)]
     pub(crate) tag: Vec<String>,
+}
+
+#[derive(Debug, Args)]
+pub(crate) struct ShowArgs {
+    #[arg(allow_hyphen_values = false)]
+    pub(crate) id: String,
+    /// List this record's children with state and latest activity
+    // Keep `--children` after the global `--json` in generated help.
+    #[arg(long, display_order = 3)]
+    pub(crate) children: bool,
 }
 
 #[derive(Debug, Args)]

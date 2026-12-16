@@ -10,7 +10,7 @@ The `tandem` command finds the nearest workspace from the current directory. Run
 | `init [--title TITLE]` | Create a board with six enabled starter rules; report rules and existing agent-file pointers. |
 | `add task TITLE [--acceptance TEXT] [--claim NAME]` | Create a Task; repeat optional `--acceptance` for criteria. `--claim` creates it directly in-progress and claimed. |
 | `add decision TITLE` | Record a durable decision. |
-| `show ID` · `assignment ID` | Read a record or a Task's delegation details. |
+| `show ID [--children]` · `assignment ID` | Read a record or a Task's delegation details; `--children` lists this record's children with state and latest activity. |
 | `list [--no-sync]` · `search QUERY` | Find Board items; use `--scope archived` for Logs. Reads never sync; `--no-sync` is accepted for compatibility, has no effect, and prints one warning. |
 | `update ID` | Change supported metadata or a record body. Does not change Task state or Accord status. |
 | `accord claim ID --assignee NAME` | Claim work. |
@@ -41,6 +41,8 @@ With `--json`, commands return an envelope such as:
 ```json
 {"ok":true,"data":{},"warnings":[]}
 ```
+
+`show --children --json` keeps the same detail object and adds `lastLog: {ts, event, summary}` to each child entry; `summary` is `null` when the newest event carries no detail or only repeats the child title. `--children` adds a `Children: N` line and one tab-separated row per child (id, state, accord, last log line, title) to human output, in the same order as the JSON children.
 
 `list --json` items carry `id`, `type`, `kind`, `title`, `location`, `state`, `priority`, `effort`, `assignee`, `parentId`, `tags`, `references`, `accordStatus`, `blockedNote`, `question`, `archivedAt`, `outcome` and `updatedAt`. `references` is always an array, `[]` when none, matching `show`. The four new fields are `null` when absent; `blockedNote` is populated only for a blocked Accord. `--no-sync` is accepted and ignored: reads never sync or fetch, so the flag changes nothing and the command prints one warning saying so.
 

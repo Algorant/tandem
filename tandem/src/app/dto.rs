@@ -145,7 +145,7 @@ pub(crate) struct DocumentDetailDto {
     pub(crate) incoming_links: Vec<crate::app::links::IncomingLinkDto>,
     pub(crate) related_files: Vec<String>,
     pub(crate) parent: Option<Box<DocumentSummaryDto>>,
-    pub(crate) children: Vec<DocumentSummaryDto>,
+    pub(crate) children: Vec<ChildRowDto>,
     pub(crate) accord: Option<AccordDto>,
     #[serde(flatten)]
     pub(crate) accord_counts: Option<crate::app::accord::AccordCounts>,
@@ -153,6 +153,31 @@ pub(crate) struct DocumentDetailDto {
     pub(crate) last_answer: Option<LastAnswerDto>,
     pub(crate) resolution: Option<ResolutionDto>,
     pub(crate) decision: Option<DecisionDto>,
+}
+
+/// One child row: today's child summary plus, when `show --children` asked
+/// for it, the record's newest ledger event.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ChildRowDto {
+    #[serde(flatten)]
+    pub(crate) summary: DocumentSummaryDto,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) last_log: Option<LastLogDto>,
+    /// Human-readable state: a board child reports its workflow state, an
+    /// archived child the resolution outcome that replaced it.
+    #[serde(skip)]
+    pub(crate) display_state: String,
+}
+
+/// The newest event recorded for one record.
+#[derive(Serialize, Debug, Clone)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct LastLogDto {
+    pub(crate) ts: String,
+    pub(crate) event: String,
+    /// The event's own detail, omitted when it only repeats the record title.
+    pub(crate) summary: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -257,6 +282,23 @@ pub(crate) fn summary(
 
 /// Builds the full record projection for one resolved document.
 pub(crate) fn detail(read: &ReadSnapshot, document: &Document) -> Result<DocumentDetailDto, Error> {
+    build_detail(read, document, false)
+}
+
+/// The `show --children` projection: today's detail, with every child row
+/// carrying the record's newest ledger event.
+pub(crate) fn detail_with_children(
+    read: &ReadSnapshot,
+    document: &Document,
+) -> Result<DocumentDetailDto, Error> {
+    build_detail(read, document, true)
+}
+
+fn build_detail(
+    read: &ReadSnapshot,
+    document: &Document,
+    with_child_log: bool,
+) -> Result<DocumentDetailDto, Error> {
     let summary = summary(read, document)?;
     let parent = document
         .field("parentId")
@@ -267,7 +309,7 @@ pub(crate) fn detail(read: &ReadSnapshot, document: &Document) -> Result<Documen
         .snapshot
         .children(document)?
         .iter()
-        .map(|child| self::summary(read, child))
+        .map(|child| child_row(read, child, with_child_log))
         .collect::<Result<Vec<_>, _>>()?;
     let resolution = (document.location == DocumentLocation::Logs && document.doc_type() == "task")
         .then(|| ResolutionDto {
@@ -313,6 +355,119 @@ pub(crate) fn detail(read: &ReadSnapshot, document: &Document) -> Result<Documen
         resolution,
         decision: (document.doc_type() == "decision").then(|| decision(document)),
     })
+}
+
+/// Child rows in exactly the order `show --json` lists children, each with the
+/// record's newest ledger event.
+pub(crate) fn children_with_log(
+    read: &ReadSnapshot,
+    document: &Document,
+) -> Result<Vec<ChildRowDto>, Error> {
+    read.snapshot
+        .children(document)?
+        .iter()
+        .map(|child| child_row(read, child, true))
+        .collect()
+}
+
+fn child_row(read: &ReadSnapshot, child: &Document, with_log: bool) -> Result<ChildRowDto, Error> {
+    let display_state = if child.location == DocumentLocation::Logs {
+        resolution_outcome(child).to_string()
+    } else {
+        child.field("state").unwrap_or("-").to_string()
+    };
+    Ok(ChildRowDto {
+        summary: summary(read, child)?,
+        last_log: with_log
+            .then(|| last_log(&read.events, child.id(), child.title()))
+            .flatten(),
+        display_state,
+    })
+}
+
+/// Ledger order, oldest first: timestamp, then the actor's append sequence,
+/// then the event name as a deterministic tie between actors. The TUI Logs
+/// timeline reads events in this same order, so both surfaces read one line.
+pub(crate) fn compare_ledger(
+    left: (&str, Option<u64>, &str),
+    right: (&str, Option<u64>, &str),
+) -> std::cmp::Ordering {
+    left.0
+        .cmp(right.0)
+        .then_with(|| left.1.unwrap_or(0).cmp(&right.1.unwrap_or(0)))
+        .then_with(|| left.2.cmp(right.2))
+}
+
+/// The newest event in the append-only ledger for one record.
+pub(crate) fn last_log(
+    events: &[crate::project::ProjectEvent],
+    id: &str,
+    title: &str,
+) -> Option<LastLogDto> {
+    let newest = events
+        .iter()
+        .filter(|event| event.id == id)
+        .max_by(|left, right| {
+            compare_ledger(
+                (&left.ts, left.seq, &left.event),
+                (&right.ts, right.seq, &right.event),
+            )
+        })?;
+    Some(LastLogDto {
+        ts: newest.ts.clone(),
+        event: newest.event.clone(),
+        summary: event_summary(newest.summary.as_deref(), newest.data.as_ref())
+            .filter(|summary| summary != title),
+    })
+}
+
+/// The detail one ledger event carries for display: its recorded summary, else
+/// a value derived from its data, else `None`.
+pub(crate) fn event_summary(
+    summary: Option<&str>,
+    data: Option<&serde_json::Value>,
+) -> Option<String> {
+    if let Some(summary) = summary {
+        return Some(summary.to_string());
+    }
+    let data = data?;
+    if let Some(title) = data.get("title").and_then(serde_json::Value::as_str) {
+        return Some(title.to_string());
+    }
+    if let Some(fields) = data.get("fields").and_then(serde_json::Value::as_array) {
+        let fields = fields
+            .iter()
+            .filter_map(serde_json::Value::as_str)
+            .collect::<Vec<_>>()
+            .join(", ");
+        if !fields.is_empty() {
+            return Some(format!("Updated: {fields}"));
+        }
+    }
+    if let Some((from, to)) = data
+        .get("from")
+        .and_then(serde_json::Value::as_str)
+        .zip(data.get("to").and_then(serde_json::Value::as_str))
+    {
+        return Some(format!("{from} → {to}"));
+    }
+    if let Some((action, rule_id)) = data
+        .get("action")
+        .and_then(serde_json::Value::as_str)
+        .zip(data.get("ruleId").and_then(serde_json::Value::as_str))
+    {
+        return Some(format!("{action} {rule_id}"));
+    }
+    if let Some((link_type, target)) = data
+        .get("type")
+        .and_then(serde_json::Value::as_str)
+        .zip(data.get("target").and_then(serde_json::Value::as_str))
+    {
+        return Some(format!("{link_type} {target}"));
+    }
+    data.get("reason")
+        .and_then(serde_json::Value::as_str)
+        .map(str::to_string)
 }
 
 /// Builds the ADR projection for one decision document.
