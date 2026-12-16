@@ -546,3 +546,5 @@
 {"ts":"2026-12-16T22:33:17Z","event":"task.created","id":"task-140","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":546,"data":{"title":"Release 0.24.0 with tandem show --children"}}
 {"ts":"2026-12-16T22:33:17Z","event":"accord.claimed","id":"task-140","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":547,"data":{}}
 {"ts":"2026-12-16T22:40:09Z","event":"task.completed","id":"task-140","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":548,"data":{}}
+{"ts":"2026-12-16T22:43:12Z","event":"task.created","id":"task-141","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":549,"data":{"title":"Release 0.24.1 restoring resolution on list rows"}}
+{"ts":"2026-12-16T22:43:12Z","event":"accord.claimed","id":"task-141","actor":"16192ab2-5c74-4f9e-aae0-8181532b85a4","seq":550,"data":{}}
